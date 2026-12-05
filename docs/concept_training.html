@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>IT 핵심개념(IP·Port·API·DB) 시각화 &amp; CLI 이미지 트레이닝</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07080d;
+      --bg-soft: #0d1019;
+      --surface: rgba(18, 22, 38, 0.86);
+      --surface-2: rgba(255, 255, 255, 0.035);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(139, 92, 246, 0.42);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --dim: #64748b;
+
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --rose: #f43f5e;
+      --code-bg: #0a0d16;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 10% 4%, rgba(139, 92, 246, 0.18), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.16), transparent 34%),
+        radial-gradient(circle at 50% 88%, rgba(236, 72, 153, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', 'D2Coding', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    code.inline {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+
+    /* 상단 네비게이션 */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: rgba(7, 8, 13, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 14px 0;
+    }
+
+    .top-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 60px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .btn-back:hover {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.5);
+      color: #fff;
+    }
+
+    .nav-brand {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-brand .tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.2);
+      color: #f9a8d4;
+      border: 1px solid rgba(236, 72, 153, 0.42);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 9px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+    .nav-links a.nav-cross {
+      color: #38bdf8;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.32);
+    }
+
+    /* 메인 컨테이너 */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px calc(72px + env(safe-area-inset-bottom));
+    }
+
+    /* 히어로 */
+    .hero {
+      background: linear-gradient(145deg, rgba(24, 29, 54, 0.92), rgba(10, 13, 24, 0.96));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: 26px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: -40% -20% auto auto;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.15);
+      color: #f9a8d4;
+      border: 1px solid rgba(236, 72, 153, 0.36);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px 0;
+      font-size: clamp(23px, 3.8vw, 37px);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+    }
+
+    .grad {
+      background: linear-gradient(90deg, #f472b6, #a78bfa, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.lead {
+      margin: 0 0 22px 0;
+      color: var(--text-soft);
+      font-size: 15px;
+      max-width: 860px;
+    }
+
+    .concept-eq {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eq-pill {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .eq-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139, 92, 246, 0.55);
+      background: rgba(139, 92, 246, 0.16);
+      color: #fff;
+    }
+    .eq-arrow { color: var(--dim); font-weight: 800; font-size: 13px; }
+
+    /* 공통 섹션 */
+    section.block { margin-bottom: 42px; scroll-margin-top: 76px; }
+    .sec-head { margin-bottom: 16px; }
+
+    .sec-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--sky);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sec-title {
+      margin: 0 0 6px 0;
+      font-size: clamp(20px, 2.8vw, 25px);
+      font-weight: 850;
+      letter-spacing: -0.025em;
+    }
+
+    .sec-desc { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    /* 공용 버튼 */
+    .btn {
+      min-height: 44px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.32);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-pink {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.28); color: #fff; }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.28); color: #fff; }
+
+    .btn-rose {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .btn-rose:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
+
+    /* =============================================
+       SECTION 1: 개념 지도 & URL 해부기
+       ============================================= */
+    .arch-map-wrap {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .arch-canvas {
+      background: rgba(9, 11, 20, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .arch-row-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      position: relative;
+    }
+
+    .arch-node {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .arch-node:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .arch-node.active {
+      background: linear-gradient(160deg, rgba(139, 92, 246, 0.24), rgba(6, 182, 212, 0.16));
+      border-color: #a78bfa;
+      box-shadow: 0 0 26px rgba(139, 92, 246, 0.3);
+      transform: translateY(-3px);
+    }
+    .arch-node .ico { font-size: 26px; line-height: 1.1; }
+    .arch-node .nm { font-size: 13px; font-weight: 800; color: #fff; }
+    .arch-node .sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .arch-node .chip {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .arch-cli-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1.5px dashed rgba(236, 72, 153, 0.42);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .arch-cli-bar:hover, .arch-cli-bar.active {
+      border-style: solid;
+      border-color: #f472b6;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(139, 92, 246, 0.22));
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.22);
+    }
+
+    /* X-Ray 해설 패널 */
+    .xray-panel {
+      background: rgba(11, 14, 24, 0.94);
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .xray-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .xray-title { margin: 0; font-size: 19px; font-weight: 850; }
+    .xray-analogy {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 3px solid var(--emerald);
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #d1fae5;
+    }
+    .xray-example {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #7dd3fc;
+      overflow-x: auto;
+    }
+    .xray-trap {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--amber);
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 12.8px;
+      color: #fef3c7;
+    }
+    .xray-cli-tip {
+      margin-top: auto;
+      background: rgba(236, 72, 153, 0.11);
+      border: 1px solid rgba(236, 72, 153, 0.34);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #fce7f3;
+    }
+
+    /* URL 해부기 */
+    .url-lab {
+      margin-top: 18px;
+      background: rgba(10, 13, 22, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .url-mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-chip {
+      min-height: 40px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab-chip.active {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: rgba(6, 182, 212, 0.55);
+      color: #fff;
+    }
+
+    .url-bar-visual {
+      background: #05070c;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: clamp(13px, 2vw, 17px);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .url-seg {
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .url-seg:hover, .url-seg.active { transform: translateY(-2px); }
+    .seg-proto { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .seg-proto.active { border-color: #cbd5e1; }
+    .seg-ip { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .seg-ip.active { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.28); }
+    .seg-port { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .seg-port.active { border-color: #fbbf24; box-shadow: 0 0 16px rgba(245, 158, 11, 0.28); }
+    .seg-api { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
+    .seg-api.active { border-color: #a78bfa; box-shadow: 0 0 16px rgba(139, 92, 246, 0.28); }
+    .seg-query { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .seg-query.active { border-color: #34d399; box-shadow: 0 0 16px rgba(16, 185, 129, 0.28); }
+
+    .url-explain-box {
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-soft);
+    }
+
+    /* =============================================
+       SECTION 2: 인터랙티브 시퀀스 다이어그램
+       ============================================= */
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .seq-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .seq-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seq-stage-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .seq-diagram {
+      min-width: 660px;
+      background: rgba(7, 9, 16, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px 22px;
+      position: relative;
+    }
+
+    /* 참여자 헤더 4열 */
+    .seq-actors {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 14px;
+    }
+
+    .seq-actor {
+      background: rgba(20, 25, 44, 0.95);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+    .seq-actor.lit {
+      border-color: #38bdf8;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+      background: rgba(14, 34, 58, 0.95);
+    }
+    .seq-actor .a-ico { font-size: 20px; }
+    .seq-actor .a-name { font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .seq-actor .a-role { font-size: 10.5px; color: var(--muted); }
+
+    /* 라이프라인 + 화살표 영역 */
+    .seq-body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .seq-lifelines {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      pointer-events: none;
+    }
+    .seq-lifeline {
+      display: flex;
+      justify-content: center;
+    }
+    .seq-lifeline::before {
+      content: '';
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(148, 163, 184, 0.26) 0px,
+        rgba(148, 163, 184, 0.26) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    .seq-row {
+      position: relative;
+      z-index: 2;
+      height: 54px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+      display: flex;
+      align-items: center;
+    }
+    .seq-row:hover { background: rgba(255, 255, 255, 0.035); }
+    .seq-row.active {
+      background: rgba(139, 92, 246, 0.13);
+      box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.42);
+    }
+    .seq-row.past { opacity: 0.92; }
+    .seq-row.future { opacity: 0.42; }
+
+    .seq-arrow-box {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .seq-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #0d1221;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      white-space: nowrap;
+      margin-bottom: 5px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .seq-row.active .seq-label {
+      border-color: #38bdf8;
+      color: #fff;
+      background: #10203a;
+    }
+    .seq-row.type-err.active .seq-label {
+      border-color: var(--rose);
+      background: #330c18;
+      color: #fecdd3;
+    }
+
+    .seq-line {
+      width: 100%;
+      height: 3px;
+      border-radius: 3px;
+      position: relative;
+      background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+    }
+    .seq-row.type-res .seq-line {
+      background: repeating-linear-gradient(90deg, #10b981 0 8px, transparent 8px 13px);
+    }
+    .seq-row.type-err .seq-line {
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+    }
+
+    .seq-line::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+    }
+    .seq-arrow-box.dir-right .seq-line::after {
+      right: -2px;
+      border-left: 9px solid #38bdf8;
+    }
+    .seq-row.type-err .seq-arrow-box.dir-right .seq-line::after { border-left-color: #f43f5e; }
+
+    .seq-arrow-box.dir-left .seq-line::after {
+      left: -2px;
+      border-right: 9px solid #10b981;
+    }
+    .seq-row.type-err .seq-arrow-box.dir-left .seq-line::after { border-right-color: #f43f5e; }
+
+    /* 움직이는 패킷 점 */
+    .seq-packet-dot {
+      display: none;
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 12px 3px #38bdf8;
+      transform: translate(-50%, -50%);
+    }
+    .seq-row.active .seq-packet-dot {
+      display: block;
+      animation: packetMoveR 1.4s ease-in-out infinite;
+    }
+    .seq-row.active .seq-arrow-box.dir-left .seq-packet-dot {
+      box-shadow: 0 0 12px 3px #10b981;
+      animation: packetMoveL 1.4s ease-in-out infinite;
+    }
+    .seq-row.type-err.active .seq-packet-dot {
+      background: #fda4af;
+      box-shadow: 0 0 14px 4px #f43f5e;
+    }
+
+    @keyframes packetMoveR {
+      0% { left: 4%; opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { left: 96%; opacity: 0.4; }
+    }
+    @keyframes packetMoveL {
+      0% { left: 96%; opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { left: 4%; opacity: 0.4; }
+    }
+
+    .seq-self-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .seq-row.type-err .seq-self-pill {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+
+    .seq-inspector {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    .seq-explain-card {
+      background: rgba(11, 14, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .seq-explain-card h4 { margin: 0 0 8px 0; font-size: 16.5px; color: #fff; }
+    .seq-explain-card p { margin: 0 0 12px 0; font-size: 13.8px; color: var(--text-soft); }
+
+    .seq-cli-hint {
+      background: rgba(236, 72, 153, 0.11);
+      border: 1px solid rgba(236, 72, 153, 0.34);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #fbcfe8;
+    }
+
+    .seq-packet-box {
+      background: #06080f;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 12.2px;
+      color: #a5f3fc;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    /* =============================================
+       SECTION 3: Port 아파트 & API ↔ DB 실시간 실험실
+       ============================================= */
+    .building-box {
+      background: rgba(9, 12, 22, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .building-roof {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .ip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .port-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .port-room {
+      border-radius: 13px;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .port-room:hover { border-color: rgba(255, 255, 255, 0.24); }
+    .port-room.open {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .port-room.conflict {
+      border-color: var(--rose);
+      background: rgba(244, 63, 94, 0.16);
+      animation: shakeRoom 0.36s ease;
+    }
+    .port-room.closed { opacity: 0.62; }
+
+    @keyframes shakeRoom {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .port-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .port-num { font-size: 14px; font-weight: 900; color: #fbbf24; }
+    .port-st {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    .port-room.closed .port-st { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .port-room.conflict .port-st { background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
+
+    .port-log {
+      background: #06080f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 62px;
+    }
+
+    /* API <-> DB 실험실 */
+    .apidb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .apidb-input {
+      flex: 1 1 180px;
+      min-height: 44px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #06080f;
+      color: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .apidb-input:focus { border-color: var(--purple); }
+
+    .method-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .method-btn {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid transparent;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #fff;
+      transition: all 0.16s ease;
+    }
+    .m-get { background: rgba(6, 182, 212, 0.2); border-color: rgba(6, 182, 212, 0.5); color: #67e8f9; }
+    .m-post { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .m-patch { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    .m-delete { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+    .method-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+
+    .sql-wire {
+      background: #06080f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: #c4b5fd;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    .db-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #06080f;
+    }
+
+    table.db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    table.db-table th {
+      background: rgba(139, 92, 246, 0.14);
+      color: #c4b5fd;
+      padding: 9px 11px;
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.db-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+    table.db-table tr.row-flash {
+      animation: rowGlow 1s ease;
+    }
+    @keyframes rowGlow {
+      0% { background: rgba(16, 185, 129, 0.35); }
+      100% { background: transparent; }
+    }
+    .st-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .st-doing { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .st-done { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+    /* =============================================
+       SECTION 4: CLI 이미지 트레이닝 도장
+       ============================================= */
+    .cli-dojo-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-soft);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .mission-item:hover {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .mission-item.active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(139, 92, 246, 0.18));
+      border-color: rgba(236, 72, 153, 0.6);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.16);
+    }
+    .m-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #f472b6;
+      margin-bottom: 2px;
+      display: block;
+    }
+    .m-title { font-size: 13.5px; font-weight: 800; display: block; }
+    .m-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .cli-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .compare-prompt {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .p-box {
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 13.2px;
+    }
+    .p-bad {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.34);
+    }
+    .p-good {
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+    }
+    .p-box-head {
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .p-bad .p-box-head { color: #fda4af; }
+    .p-good .p-box-head { color: #6ee7b7; }
+    .p-quote {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 6px;
+    }
+    .p-why { font-size: 12px; color: var(--muted); }
+
+    /* 공식 뱃지 */
+    .formula-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      font-size: 12px;
+    }
+    .f-chip {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    /* 가상 터미널 창 */
+    .terminal-win {
+      background: #05070d;
+      border: 1.5px solid rgba(139, 92, 246, 0.42);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .term-header {
+      background: #0f1424;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .term-dots { display: flex; gap: 6px; align-items: center; }
+    .term-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .d-red { background: #ef4444; }
+    .d-yel { background: #f59e0b; }
+    .d-grn { background: #10b981; }
+    .term-title { font-size: 12px; color: var(--muted); font-weight: 700; margin-left: 6px; }
+
+    .term-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .term-mini-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .term-mini-btn.play {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-color: transparent;
+    }
+
+    .term-screen {
+      padding: 16px;
+      min-height: 250px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 12.8px;
+      line-height: 1.68;
+      color: #e2e8f0;
+    }
+
+    .t-line { margin-bottom: 6px; word-break: break-word; white-space: pre-wrap; }
+    .t-prompt { color: #34d399; font-weight: 700; }
+    .t-cmd { color: #f8fafc; }
+    .t-ai { color: #c4b5fd; }
+    .t-ok { color: #6ee7b7; }
+    .t-warn { color: #fcd34d; }
+    .t-err { color: #fda4af; }
+    .t-dim { color: #64748b; }
+
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0a0e1a;
+      border-top: 1px solid var(--border);
+    }
+
+    .term-input-prefix {
+      color: #f472b6;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .term-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .q-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .q-chip:hover { background: rgba(56, 189, 248, 0.2); color: #fff; }
+
+    /* 치트시트 */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cheat-card {
+      background: rgba(9, 12, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cheat-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #05070d;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cheat-cmd { color: #34d399; font-size: 12.5px; font-weight: 700; word-break: break-all; }
+
+    /* =============================================
+       SECTION 5: 1분 개념 퀴즈
+       ============================================= */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .quiz-card {
+      background: rgba(11, 14, 24, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .quiz-q { font-size: 14.5px; font-weight: 800; color: #fff; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+    .quiz-opt {
+      min-height: 44px;
+      text-align: left;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .quiz-opt:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+    .quiz-opt.wrong {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+    .quiz-fb {
+      display: none;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .quiz-fb.show { display: block; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 푸터 */
+    .page-footer {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* =============================================
+       반응형 최적화 (갤럭시북3 Pro 360 & S24 울트라)
+       ============================================= */
+    @media (max-width: 980px) {
+      .arch-map-wrap { grid-template-columns: 1fr; }
+      .seq-inspector { grid-template-columns: 1fr; }
+      .cli-dojo-grid { grid-template-columns: 1fr; }
+      .mission-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2 { grid-template-columns: 1fr; }
+      .quiz-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .top-nav-inner { flex-wrap: wrap; padding: 8px 0; }
+      .nav-brand .tag { display: none; }
+      .hero { padding: 22px 16px; border-radius: 20px; }
+      .card { padding: 16px 14px; border-radius: 18px; }
+      .arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .arch-flow .arch-node:last-child { grid-column: 1 / -1; }
+      .mission-list { grid-template-columns: 1fr; }
+      .compare-prompt { grid-template-columns: 1fr; }
+      .port-grid { grid-template-columns: 1fr; }
+      .method-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cheat-grid { grid-template-columns: 1fr; }
+      .eq-arrow { display: none; }
+      .term-input-row { flex-wrap: wrap; }
+      .term-input-row .btn { width: 100%; }
+    }
+
+    /* ============================================================
+       ✨ 2026 BLUEPRINT HUB LUXURY ENGINE (Synced with index.html)
+       ============================================================ */
+    :root {
+      --accent: #8b5cf6;
+      --accent-rgb: 139, 92, 246;
+      --accent-sub: #d946ef;
+      --accent-sub-rgb: 217, 70, 239;
+      --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --specular-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    body {
+      background:
+        radial-gradient(960px 540px at 12% -6%, rgba(var(--accent-rgb), 0.22), transparent 62%),
+        radial-gradient(880px 520px at 88% 6%, rgba(var(--accent-sub-rgb), 0.16), transparent 60%),
+        radial-gradient(760px 480px at 50% 105%, rgba(6, 182, 212, 0.12), transparent 58%),
+        var(--bg);
+      background-attachment: fixed;
+      transition: background-color 0.38s ease, color 0.3s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse 88% 72% at 50% 12%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 12%, #000 35%, transparent 100%);
+    }
+
+    .top-nav, .wrap { position: relative; z-index: 1; }
+    .top-nav::before {
+      content: '';
+      display: block;
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, transparent 0%, var(--accent) 32%, var(--accent-sub) 68%, transparent 100%);
+      opacity: 0.92;
+    }
+
+    .hero, .card {
+      box-shadow: var(--specular-top), 0 22px 54px -16px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    }
+    .hero { border-color: rgba(var(--accent-rgb), 0.38); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-sub));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -6px rgba(var(--accent-rgb), 0.52);
+    }
+
+    .bh-theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      flex-shrink: 0;
+    }
+    .bh-theme-dot {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      padding: 0;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .bh-theme-dot:hover { transform: scale(1.15); }
+    .bh-theme-dot.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.8);
+    }
+
+    /* ☀️ Apple Porcelain Light Mode */
+    html.theme-light {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --bg-soft: #eef0f4;
+      --surface: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #111827;
+      --text-soft: #334155;
+      --muted: #4b5563;
+      --dim: #64748b;
+      --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+    html.theme-light body::before {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+    }
+    html.theme-light .top-nav {
+      background: rgba(255, 255, 255, 0.86);
+      border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+    html.theme-light .hero,
+    html.theme-light .card,
+    html.theme-light .arch-canvas,
+    html.theme-light .xray-panel,
+    html.theme-light .url-lab,
+    html.theme-light .seq-explain-card,
+    html.theme-light .building-box,
+    html.theme-light .quiz-card,
+    html.theme-light .cheat-card {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.1);
+      box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.11), inset 0 1px 0 #ffffff;
+    }
+    html.theme-light .btn-back,
+    html.theme-light .eq-pill,
+    html.theme-light .tab-chip,
+    html.theme-light .btn:not(.btn-primary):not(.btn-pink),
+    html.theme-light .arch-node,
+    html.theme-light .mission-item,
+    html.theme-light .quiz-opt,
+    html.theme-light .port-room {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.11);
+      color: #111827;
+    }
+    html.theme-light .arch-node .nm,
+    html.theme-light .seq-explain-card h4,
+    html.theme-light .quiz-q,
+    html.theme-light .mission-item.active {
+      color: #0f172a;
+    }
+    html.theme-light .xray-analogy { background: rgba(16, 185, 129, 0.12); color: #065f46; }
+    html.theme-light .xray-trap { background: rgba(245, 158, 11, 0.14); color: #78350f; }
+    html.theme-light .xray-cli-tip,
+    html.theme-light .seq-cli-hint { background: rgba(236, 72, 153, 0.1); color: #9d174d; }
+    html.theme-light .p-quote { background: rgba(15, 23, 42, 0.05); color: #0f172a; }
+    html.theme-light .p-bad .p-box-head { color: #be123c; }
+    html.theme-light .p-good .p-box-head { color: #047857; }
+    html.theme-light .apidb-input { background: #ffffff; color: #0f172a; border-color: rgba(15, 23, 42, 0.16); }
+    html.theme-light .bh-theme-dot.active { border-color: #0f172a; }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 네비게이션 -->
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="nav-left">
+        <a href="./index.html" class="btn-back">← 도서관 메인</a>
+        <div class="nav-brand">
+          🧠 개념·CLI 트레이닝 <span class="tag">초보자 개념완성</span>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="#sec-map">1. 개념 지도</a>
+        <a href="#sec-seq">2. 시퀀스 다이어그램</a>
+        <a href="#sec-anatomy">3. Port·API·DB 실험실</a>
+        <a href="#sec-cli">4. CLI 이미지 트레이닝</a>
+        <a href="#sec-quiz">5. 1분 퀴즈</a>
+        <a href="./api_guide.html" class="nav-cross">🔌 API 연동 원리</a>
+        <div class="bh-theme-switcher" role="group" aria-label="테마 선택" title="Blueprint Hub 2026 실시간 테마 전환">
+          <button type="button" class="bh-theme-dot active" data-bh-theme="cyber-violet" onclick="applyBlueprintTheme('cyber-violet')" style="background:linear-gradient(135deg,#8b5cf6,#d946ef);" title="Cyber Violet"></button>
+          <button type="button" class="bh-theme-dot" data-bh-theme="artlist-cinema" onclick="applyBlueprintTheme('artlist-cinema')" style="background:linear-gradient(135deg,#ffea00,#f59e0b);" title="Artlist Cinema"></button>
+          <button type="button" class="bh-theme-dot" data-bh-theme="linear-obsidian" onclick="applyBlueprintTheme('linear-obsidian')" style="background:linear-gradient(135deg,#6366f1,#22d3ee);" title="Linear Midnight"></button>
+          <button type="button" class="bh-theme-dot" data-bh-theme="quantum-lime" onclick="applyBlueprintTheme('quantum-lime')" style="background:linear-gradient(135deg,#d4ff00,#10b981);" title="Quantum Acid"></button>
+          <button type="button" class="bh-theme-dot" data-bh-theme="neon-emerald" onclick="applyBlueprintTheme('neon-emerald')" style="background:linear-gradient(135deg,#10b981,#06b6d4);" title="Neon Matrix"></button>
+          <button type="button" class="bh-theme-dot" data-bh-theme="apple-porcelain" onclick="applyBlueprintTheme('apple-porcelain')" style="background:linear-gradient(135deg,#ffffff,#e2e8f0); color:#0f172a;" title="Apple Porcelain (화이트)">☀</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- 히어로 -->
+    <header class="hero">
+      <div class="hero-kicker">🧭 비전공자·바이브코더 전용 · 시각화 개념지도 + CLI 실전 예행연습</div>
+      <h1>IP · Port · API · DB 한눈에 꿰뚫고<br><span class="grad">CLI 창에 뭐라고 칠지 이미지 트레이닝하기</span></h1>
+      <p class="lead">
+        코딩 용어가 헷갈리고 막상 까만 터미널(CLI)을 열면 <strong>"첫 줄에 뭐라고 쳐야 하지?"</strong> 막막하셨죠?
+        아래 5가지 <strong>시각화 지도 · 시퀀스 다이어그램 · 실시간 DB 실험실 · 가상 CLI 트레이너</strong>를 직접 눌러보며
+        머릿속에 그림을 완벽하게 그려보세요!
+      </p>
+      <div class="concept-eq">
+        <button type="button" class="eq-pill" onclick="jumpToConcept('browser')">🖥️ 브라우저 (손님)</button>
+        <span class="eq-arrow">➔</span>
+        <button type="button" class="eq-pill" onclick="jumpToConcept('ip')">🌐 IP (건물 주소)</button>
+        <span class="eq-arrow">➔</span>
+        <button type="button" class="eq-pill" onclick="jumpToConcept('port')">🚪 Port (호실 문)</button>
+        <span class="eq-arrow">➔</span>
+        <button type="button" class="eq-pill" onclick="jumpToConcept('api')">🔌 API (주문 창구)</button>
+        <span class="eq-arrow">➔</span>
+        <button type="button" class="eq-pill" onclick="jumpToConcept('db')">🗄️ DB (영구 금고)</button>
+        <span class="eq-arrow">+</span>
+        <button type="button" class="eq-pill" style="border-color:rgba(236,72,153,0.45); color:#f9a8d4;" onclick="jumpToConcept('cli')">💻 CLI (AI 명령실)</button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         SECTION 1: 전체 개념 지도 & URL 주소 해부기
+         ============================================================ -->
+    <section id="sec-map" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 01 · VISUAL CONCEPT MAP</span>
+        <h2 class="sec-title">1. 웹앱이 움직이는 5단계 지도 &amp; 주소창 해부기</h2>
+        <p class="sec-desc">각 카드를 클릭하면 <strong>10초 생활 비유 · 실제 모습 · 흔한 함정 · CLI 요청 팁</strong>이 오른쪽 X-Ray 카드에 즉시 표시됩니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="arch-map-wrap">
+          <!-- 왼쪽 인터랙티브 구조도 -->
+          <div class="arch-canvas">
+            <div class="arch-row-label">👇 궁금한 블록을 눌러보세요 (데이터가 흐르는 순서)</div>
+            <div class="arch-flow" id="arch-flow">
+              <div class="arch-node active" data-key="browser" onclick="selectConcept('browser')">
+                <div class="ico">🖥️</div>
+                <div class="nm">브라우저</div>
+                <div class="sub">크롬·사파리 화면</div>
+                <span class="chip">프론트엔드</span>
+              </div>
+              <div class="arch-node" data-key="ip" onclick="selectConcept('ip')">
+                <div class="ico">🌐</div>
+                <div class="nm">IP 주소</div>
+                <div class="sub">192.168.0.15</div>
+                <span class="chip">건물 주소</span>
+              </div>
+              <div class="arch-node" data-key="port" onclick="selectConcept('port')">
+                <div class="ico">🚪</div>
+                <div class="nm">Port 포트</div>
+                <div class="sub">:5000 / :10211</div>
+                <span class="chip">호실 번호</span>
+              </div>
+              <div class="arch-node" data-key="api" onclick="selectConcept('api')">
+                <div class="ico">🔌</div>
+                <div class="nm">API 서버</div>
+                <div class="sub">/api/todos</div>
+                <span class="chip">주문 창구</span>
+              </div>
+              <div class="arch-node" data-key="db" onclick="selectConcept('db')">
+                <div class="ico">🗄️</div>
+                <div class="nm">DB 금고</div>
+                <div class="sub">SQLite 파일</div>
+                <span class="chip">영구 저장</span>
+              </div>
+            </div>
+
+            <!-- 하단 CLI 조종실 바 -->
+            <div class="arch-cli-bar" id="arch-node-cli" onclick="selectConcept('cli')">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="font-size:26px;">💻</span>
+                <div>
+                  <div style="font-size:14px; font-weight:800; color:#fff;">CLI 터미널 &amp; AI 에이전트 (Gemini CLI)</div>
+                  <div style="font-size:12px; color:#f9a8d4;">위 5개(화면·IP·포트·API·DB)를 말 한마디로 설계·수정·실행하는 총괄 조종실!</div>
+                </div>
+              </div>
+              <span class="chip" style="background:rgba(236,72,153,0.25); color:#fbcfe8; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap;">클릭해서 보기</span>
+            </div>
+
+            <!-- URL 실시간 해부기 -->
+            <div class="url-lab">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div style="font-size:13.5px; font-weight:800; color:#fff;">🔎 URL 주소 해부기 <span style="font-size:11.5px; font-weight:600; color:var(--muted);">(각 색깔 조각을 클릭해보세요!)</span></div>
+                <div class="url-mode-tabs" style="margin-bottom:0;">
+                  <button type="button" class="tab-chip active" data-urlmode="local" onclick="setUrlMode('local')">🏠 내 PC 혼자</button>
+                  <button type="button" class="tab-chip" data-urlmode="lan" onclick="setUrlMode('lan')">🏢 사내망 공유</button>
+                  <button type="button" class="tab-chip" data-urlmode="web" onclick="setUrlMode('web')">🌐 외부 HTTPS</button>
+                </div>
+              </div>
+
+              <div class="url-bar-visual mono" id="url-bar-visual">
+                <!-- JS 렌더링 -->
+              </div>
+              <div class="url-explain-box" id="url-explain-box">
+                <!-- JS 렌더링 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 오른쪽 X-Ray 상세 해설 카드 -->
+          <div class="xray-panel" id="xray-panel">
+            <!-- JS 동적 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: 인터랙티브 시퀀스 다이어그램
+         ============================================================ -->
+    <section id="sec-seq" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 02 · ANIMATED SEQUENCE DIAGRAM</span>
+        <h2 class="sec-title">2. 시간 순서대로 보는 시퀀스 다이어그램 (브라우저 ↔ IP·Port ↔ API ↔ DB)</h2>
+        <p class="sec-desc">버튼을 클릭한 순간부터 DB에 저장되고 화면이 바뀌기까지, <strong>누가 누구에게 무엇을 던지는지</strong> 애니메이션으로 추적하세요.</p>
+      </div>
+
+      <div class="card">
+        <!-- 시나리오 선택 탭 -->
+        <div class="scenario-tabs" id="scenario-tabs">
+          <button type="button" class="tab-chip active" data-sc="create" onclick="loadScenario('create')">📝 1. 할 일 1건 등록 (POST → DB INSERT)</button>
+          <button type="button" class="tab-chip" data-sc="read" onclick="loadScenario('read')">📋 2. 목록 불러오기 (GET → DB SELECT)</button>
+          <button type="button" class="tab-chip" data-sc="team" onclick="loadScenario('team')">🏢 3. 팀원 PC 사내망 접속 (IP + 방화벽 Port)</button>
+          <button type="button" class="tab-chip" data-sc="error" onclick="loadScenario('error')">🚨 4. 장애 추적 (포트 충돌 / CORS / 500)</button>
+        </div>
+
+        <!-- 컨트롤 바 -->
+        <div class="seq-toolbar">
+          <div class="seq-btn-group">
+            <button type="button" class="btn btn-primary" id="btn-seq-play" onclick="toggleSeqPlay()">▶ 시퀀스 자동 재생</button>
+            <button type="button" class="btn" onclick="moveSeq(-1)">◀ 이전</button>
+            <button type="button" class="btn" onclick="moveSeq(1)">다음 ▶</button>
+            <button type="button" class="btn" onclick="selectSeqStep(0)">↺ 처음부터</button>
+          </div>
+          <span id="seq-step-badge" style="font-size:13px; font-weight:800; color:#38bdf8;">STEP 1 / 6</span>
+        </div>
+
+        <!-- 시퀀스 다이어그램 스테이지 -->
+        <div class="seq-stage-wrap">
+          <div class="seq-diagram">
+            <div class="seq-actors" id="seq-actors">
+              <div class="seq-actor" data-actor="0">
+                <div class="a-ico">👤</div>
+                <div class="a-name">브라우저 (UI)</div>
+                <div class="a-role">HTML / JS fetch()</div>
+              </div>
+              <div class="seq-actor" data-actor="1">
+                <div class="a-ico">🧭</div>
+                <div class="a-name">IP &amp; Port</div>
+                <div class="a-role">주소 · 방화벽 문</div>
+              </div>
+              <div class="seq-actor" data-actor="2">
+                <div class="a-ico">🔌</div>
+                <div class="a-name">API 서버</div>
+                <div class="a-role">Flask / 백엔드</div>
+              </div>
+              <div class="seq-actor" data-actor="3">
+                <div class="a-ico">🗄️</div>
+                <div class="a-name">SQLite DB</div>
+                <div class="a-role">dashboard.db</div>
+              </div>
+            </div>
+
+            <div class="seq-body" id="seq-body">
+              <!-- JS로 라이프라인 & 화살표 렌더링 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 실시간 해설 + 패킷 인스펙터 -->
+        <div class="seq-inspector">
+          <div class="seq-explain-card">
+            <h4 id="seq-ins-title">-</h4>
+            <p id="seq-ins-desc">-</p>
+            <div class="seq-cli-hint" id="seq-ins-cli">-</div>
+          </div>
+          <div class="seq-packet-box mono" id="seq-ins-packet">-</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: Port 아파트 & API ↔ DB 실시간 실험실
+         ============================================================ -->
+    <section id="sec-anatomy" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 03 · HANDS-ON VISUAL LAB</span>
+        <h2 class="sec-title">3. 직접 만져보는 Port 아파트 &amp; API ↔ DB 실시간 연동 실험실</h2>
+        <p class="sec-desc">백 번 설명 듣는 것보다 한 번 눌러보는 게 빠릅니다! <strong>포트 충돌</strong>과 <strong>REST API가 DB 표를 바꾸는 순간</strong>을 체험해보세요.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- 좌측: Port 아파트 시각화 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0; font-size:17px; font-weight:850;">🏢 IP 아파트 &amp; Port 호실 실험실</h3>
+              <p style="margin:2px 0 0; font-size:12.5px; color:var(--muted);">한 컴퓨터(IP 1개) 안에 여러 앱이 포트 번호(호실)로 나뉘어 삽니다.</p>
+            </div>
+          </div>
+
+          <div class="building-box">
+            <div class="building-roof">
+              <span class="ip-badge mono" id="building-ip-label">🌐 내 PC: 127.0.0.1 (나만 접속)</span>
+              <button type="button" class="term-mini-btn" id="btn-bind-toggle" onclick="toggleBindMode()">🏢 0.0.0.0 팀공유 켜기</button>
+            </div>
+
+            <div class="port-grid" id="port-grid">
+              <!-- JS 렌더링 -->
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <button type="button" class="btn btn-rose" style="flex:1; min-width:150px;" onclick="simulatePortConflict()">💥 :5000 중복 실행 (충돌 체험)</button>
+              <button type="button" class="btn btn-emerald" style="flex:1; min-width:140px;" onclick="resetPorts()">🔧 충돌 해제 / 초기화</button>
+            </div>
+
+            <div class="port-log mono" id="port-log">
+              👉 각 호실(Port)을 클릭해 상태를 켜고 끄거나, [충돌 체험] 버튼을 눌러보세요!
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: API 4대 메서드 <-> SQLite DB 실시간 실험실 -->
+        <div class="card">
+          <div style="margin-bottom:12px;">
+            <h3 style="margin:0; font-size:17px; font-weight:850;">🔌 API 4대 메서드 ↔ 🗄️ DB 실시간 연동</h3>
+            <p style="margin:2px 0 0; font-size:12.5px; color:var(--muted);">버튼을 누르면 HTTP 요청 → SQL 쿼리 → 아래 SQLite 테이블이 즉시 반응합니다.</p>
+          </div>
+
+          <div class="apidb-controls">
+            <input type="text" id="lab-todo-input" class="apidb-input" placeholder="추가할 할 일 입력 (예: 팀 주간보고 엑셀 정리)" value="팀 주간보고 엑셀 정리">
+          </div>
+
+          <div class="method-bar">
+            <button type="button" class="method-btn m-get" onclick="runApiLab('GET')">GET 조회</button>
+            <button type="button" class="method-btn m-post" onclick="runApiLab('POST')">POST 추가</button>
+            <button type="button" class="method-btn m-patch" onclick="runApiLab('PATCH')">PATCH 완료</button>
+            <button type="button" class="method-btn m-delete" onclick="runApiLab('DELETE')">DELETE 삭제</button>
+          </div>
+
+          <div class="sql-wire mono" id="lab-sql-wire">📡 위에서 GET / POST / PATCH / DELETE 버튼을 눌러 API와 SQL 변화를 확인하세요!</div>
+
+          <div class="db-table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th style="width:46px;">id</th>
+                  <th>title (할 일)</th>
+                  <th style="width:82px;">status</th>
+                  <th style="width:74px;">updated</th>
+                </tr>
+              </thead>
+              <tbody id="lab-db-tbody">
+                <!-- JS 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: CLI 이미지 트레이닝 도장
+         ============================================================ -->
+    <section id="sec-cli" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 04 · CLI IMAGE TRAINING DOJO</span>
+        <h2 class="sec-title">4. "CLI 창에 뭐라고 치지?" 실전 이미지 트레이닝 도장</h2>
+        <p class="sec-desc">왼쪽에서 상황을 고르고 <strong>[✨ 타이핑 시연 보기]</strong>를 누르거나, 아래 가상 CLI 입력창에 직접 쳐보면서 손과 눈에 익혀보세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="cli-dojo-grid">
+          <!-- 좌측 8대 실전 미션 목록 -->
+          <div class="mission-list" id="mission-list">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <!-- 우측 비교 + 가상 CLI 창 -->
+          <div class="cli-stage">
+            <!-- 나쁜 프롬프트 vs 황금 프롬프트 -->
+            <div class="compare-prompt">
+              <div class="p-box p-bad">
+                <div class="p-box-head">
+                  <span>❌ 초보자가 막막해하는 애매한 지시</span>
+                </div>
+                <div class="p-quote" id="m-bad-text">-</div>
+                <div class="p-why" id="m-bad-why">-</div>
+              </div>
+              <div class="p-box p-good">
+                <div class="p-box-head">
+                  <span>✅ AI가 1방에 완벽 실행하는 황금 지시</span>
+                  <button type="button" class="term-mini-btn" onclick="copyCurrentPrompt()">📋 복사</button>
+                </div>
+                <div class="p-quote" id="m-good-text">-</div>
+                <div class="p-why" id="m-good-why">-</div>
+              </div>
+            </div>
+
+            <!-- 4요소 프롬프트 공식 -->
+            <div class="formula-bar" id="m-formula-bar">
+              <!-- JS 렌더링 -->
+            </div>
+
+            <!-- 가상 CLI 터미널 -->
+            <div class="terminal-win">
+              <div class="term-header">
+                <div style="display:flex; align-items:center;">
+                  <div class="term-dots">
+                    <span class="term-dot d-red"></span>
+                    <span class="term-dot d-yel"></span>
+                    <span class="term-dot d-grn"></span>
+                  </div>
+                  <span class="term-title mono" id="term-win-title">gemini-cli — ~/my-dashboard</span>
+                </div>
+                <div class="term-actions">
+                  <button type="button" class="term-mini-btn play" id="btn-type-demo" onclick="playTypingDemo()">✨ 타이핑 시연 보기</button>
+                  <button type="button" class="term-mini-btn" onclick="copyCurrentPrompt()">📋 프롬프트 복사</button>
+                  <button type="button" class="term-mini-btn" onclick="clearTerminal()">🧹 화면 지우기</button>
+                </div>
+              </div>
+
+              <div class="term-screen mono" id="term-screen">
+                <!-- JS 타이핑 출력 -->
+              </div>
+
+              <form class="term-input-row" onsubmit="handleUserCliInput(event)">
+                <span class="term-input-prefix mono">gemini &gt;</span>
+                <input type="text" id="term-user-input" class="term-input mono" placeholder="직접 쳐보세요! (예: ipconfig, netstat, 할일 DB에 메모 추가해줘, 에러 해결해줘...)" autocomplete="off">
+                <button type="submit" class="btn btn-pink" style="min-height:40px; padding:6px 14px;">실행 ↵</button>
+              </form>
+
+              <div class="quick-chips">
+                <span style="font-size:11px; color:var(--dim); align-self:center; margin-right:2px;">👆 눌러서 바로 입력:</span>
+                <button type="button" class="q-chip" onclick="runQuickCli('ipconfig')">ipconfig (내 IP 확인)</button>
+                <button type="button" class="q-chip" onclick="runQuickCli('netstat -ano | findstr 5000')">5000 포트 점검</button>
+                <button type="button" class="q-chip" onclick="runQuickCli('현재 프로젝트 구조 설명해주고 백업부터 만들어줘')">백업+구조요약</button>
+                <button type="button" class="q-chip" onclick="runQuickCli('할일 DB 테이블에 memo 컬럼 추가하고 API랑 화면도 연결해줘')">DB+API+UI 원샷</button>
+                <button type="button" class="q-chip" onclick="runQuickCli('Address already in use 에러 났어. 원인 찾고 해결해줘')">에러 해결 요청</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 OS별 필수 터미널 생존 명령어 치트시트 -->
+        <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 style="margin:0; font-size:16.5px; font-weight:850;">📋 초보자 필수 터미널 생존 명령어 치트시트</h3>
+              <p style="margin:2px 0 0; font-size:12.5px; color:var(--muted);">외울 필요 없습니다! 필요할 때 복사하거나 <strong>[▶ 시뮬 실행]</strong>을 눌러 동작을 눈으로 익히세요.</p>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="tab-chip active" id="os-btn-win" onclick="setOsCheat('win')">🪟 Windows (PowerShell/CMD)</button>
+              <button type="button" class="tab-chip" id="os-btn-mac" onclick="setOsCheat('mac')">🐧 Mac / Linux</button>
+            </div>
+          </div>
+          <div class="cheat-grid" id="cheat-grid">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: 1분 개념 정복 미니 퀴즈
+         ============================================================ -->
+    <section id="sec-quiz" class="block">
+      <div class="sec-head" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="sec-num">SECTION 05 · 1-MINUTE CONCEPT CHECK</span>
+          <h2 class="sec-title">5. 실전 감각 점검! 1분 개념 &amp; CLI 상황 판단 퀴즈</h2>
+          <p class="sec-desc">방금 눈으로 본 개념이 머릿속에 자리 잡았는지 4문제로 가볍게 확인해보세요.</p>
+        </div>
+        <div id="quiz-score-badge" style="padding:7px 14px; border-radius:999px; background:rgba(139,92,246,0.18); border:1px solid rgba(139,92,246,0.45); font-size:13px; font-weight:800; color:#c4b5fd;">
+          점수: 0 / 4
+        </div>
+      </div>
+
+      <div class="quiz-grid" id="quiz-grid">
+        <!-- JS 렌더링 -->
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div>⚡ Gemini CLI 대시보드 심화 (dashboard26) · IT 개념 시각화 &amp; CLI 이미지 트레이닝</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="./index.html" class="btn-back">← 메인 도서관으로</a>
+        <a href="./api_guide.html" class="btn-back" style="border-color:rgba(6,182,212,0.4); color:#38bdf8;">🔌 API 실시간 연동 원리 보기 →</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">복사되었습니다!</div>
+
+  <script>
+    /* ============================================================
+       공통 유틸: 토스트 & 클립보드 복사
+       ============================================================ */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(txt, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(label || '📋 클립보드에 복사되었습니다!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(label || '📋 클립보드에 복사되었습니다!');
+      }
+    }
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ============================================================
+       SECTION 1: 개념 지도 X-Ray 데이터 & URL 해부기
+       ============================================================ */
+    const CONCEPTS = {
+      browser: {
+        badge: 'STEP 1 · 프론트엔드 (화면 UI)',
+        title: '🖥️ 브라우저 (손님이 보는 메뉴판 & 버튼)',
+        analogy: '💡 식당 테이블에 앉아 메뉴판을 보고 호출벨을 누르는 "손님" 역할입니다. HTML(뼈대), CSS(디자인), JS(동작)로 화면을 그립니다.',
+        example: '// 브라우저 안 JavaScript가 서버로 주문을 보냅니다\nfetch("http://192.168.0.15:5000/api/todos", { method: "POST", body: ... })',
+        trap: '⚠️ 흔한 착각: 화면(HTML)만 수정했는데 데이터가 새로고침하면 사라진다면? 브라우저 메모리에만 있고 API·DB에 저장하지 않아서입니다!',
+        cli: '💬 CLI 지시 공식: "화면(index.html)에 등록 버튼을 추가하고, 클릭하면 /api/todos로 POST 요청을 보내게 해줘."'
+      },
+      ip: {
+        badge: 'STEP 2 · 네트워크 주소 (IP / 도메인)',
+        title: '🌐 IP 주소 (컴퓨터의 고유한 건물 도로명 주소)',
+        analogy: '💡 택배를 보낼 때 꼭 필요한 "서울시 강남구 OO빌딩" 주소입니다. 숫자(192.168.0.15)가 외우기 어려워서 이름표(도메인: example.com)를 붙이기도 합니다.',
+        example: '127.0.0.1 (localhost) ➔ 내 컴퓨터 자기 자신 ("우리 집 안방")\n192.168.0.15         ➔ 같은 와이파이/사내망 주소 ("같은 사무실 내선")\n203.0.113.42         ➔ 전 세계 인터넷 공인 IP ("외부 도로명 주소")',
+        trap: '⚠️ 흔한 착각: 팀원에게 "http://127.0.0.1:5000 들어와!"라고 알려주면 절대 안 열립니다! 127.0.0.1은 각자 자기 PC를 뜻하기 때문입니다.',
+        cli: '💬 CLI 지시 공식: "같은 사내망 팀원도 접속할 수 있게 서버를 0.0.0.0으로 열고 내 사내 IP를 터미널에 출력해줘."'
+      },
+      port: {
+        badge: 'STEP 3 · 출입문 번호 (Port)',
+        title: '🚪 Port 포트 (한 건물 안의 수많은 호실 번호)',
+        analogy: '💡 IP가 "아파트 동 주소"라면, Port는 "5000호, 8080호, 10211호" 같은 호실 번호입니다. 컴퓨터 1대에서 여러 프로그램을 동시에 돌리기 위해 문 번호를 나눕니다.',
+        example: ':80    ➔ 일반 웹 기본 문 (http://)\n:443   ➔ 보안 웹 기본 문 (https://)\n:5000  ➔ 파이썬 Flask 연습 앱\n:10211 ➔ dashboard26 팀 업무 대시보드',
+        trap: '⚠️ 흔한 착각: "Address already in use" 에러는 "이미 5000호에 다른 프로그램이 살고 있어요!"라는 뜻입니다. 기존 서버를 끄거나 5001호로 바꾸면 끝!',
+        cli: '💬 CLI 지시 공식: "현재 5000번 포트를 쓰고 있는 프로세스를 확인해서 정리하고, 서버를 5000 포트로 다시 켜줘."'
+      },
+      api: {
+        badge: 'STEP 4 · 통신 창구 (REST API)',
+        title: '🔌 API (손님과 주방 사이를 오가는 주문 창구·직원)',
+        analogy: '💡 손님(브라우저)이 주방 금고(DB)에 직접 들어가면 위험하죠? 그래서 "할 일 줘(GET)", "할 일 저장해(POST)" 같은 공식 주문 창구(API)를 통해 JSON 쪽지를 주고받습니다.',
+        example: 'GET    /api/todos    ➔ 할 일 목록 꺼내오기\nPOST   /api/todos    ➔ 새 할 일 1건 등록하기\nPATCH  /api/todos/3  ➔ 3번 할 일 상태 "완료"로 수정\nDELETE /api/todos/3  ➔ 3번 할 일 삭제',
+        trap: '⚠️ 흔한 착각: API 주소 오타(/api/todo vs /api/todos) 하나만 틀려도 "404 Not Found"가 뜹니다. 프론트 URL과 백엔드 라우트 철자를 꼭 맞추세요!',
+        cli: '💬 CLI 지시 공식: "app.py에 /api/todos GET, POST API를 만들고, JSON으로 응답하도록 연결해줘."'
+      },
+      db: {
+        badge: 'STEP 5 · 영구 저장소 (Database / SQLite)',
+        title: '🗄️ DB 데이터베이스 (컴퓨터를 꺼도 안 날아가는 철제 서류함)',
+        analogy: '💡 엑셀 시트 여러 장을 하나의 튼튼한 금고 파일(dashboard.db)에 모아둔 것입니다. 표(Table)와 칸(Column), 한 줄 데이터(Row)로 정리되어 수만 건도 0.01초 만에 찾습니다.',
+        example: 'CREATE TABLE todos (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  title TEXT NOT NULL,\n  status TEXT DEFAULT "진행중"\n);',
+        trap: '⚠️ 흔한 착각: 기존 DB에 새 항목을 추가할 때 DB 파일을 통째로 지워버리면 기존 데이터가 다 날아갑니다! 반드시 백업 후 ALTER TABLE로 컬럼만 추가하세요.',
+        cli: '💬 CLI 지시 공식: "기존 dashboard.db를 backup 폴더에 복사한 뒤, 기존 데이터를 보존하면서 todos 테이블에 memo 컬럼을 추가해줘."'
+      },
+      cli: {
+        badge: 'MASTER CONTROL · AI 명령 조종실 (CLI)',
+        title: '💻 CLI (마우스 대신 글로 지시하는 초고속 AI 조종실)',
+        analogy: '💡 마우스로 메뉴 10번 클릭할 일을 키보드 한 줄로 끝내는 조종석입니다. Gemini CLI를 켜면 "무엇을 만들고 싶은지" 한글로 말만 해도 파일 생성·DB 설계·서버 실행까지 자동으로 해냅니다.',
+        example: '$ cd my-dashboard\n$ gemini\n> "기존 데이터 유지하면서 할 일 완료율 차트를 추가하고 서버를 재시작해줘"',
+        trap: '⚠️ 흔한 착각: 명령어 영어를 다 외워야 한다고 겁먹지 마세요! 폴더 이동(cd)과 gemini 실행만 알면, 그 안에서는 100% 한국어 자연어로 지시하면 됩니다.',
+        cli: '💬 황금 공식: [어디에(파일/화면)] + [무엇을(기능)] + [조건(DB/포트)] + [안전제약(기존 기능 유지/백업)]'
+      }
+    };
+
+    function selectConcept(key) {
+      document.querySelectorAll('.arch-node').forEach(n => {
+        n.classList.toggle('active', n.dataset.key === key);
+      });
+      const cliBar = document.getElementById('arch-node-cli');
+      if (cliBar) cliBar.classList.toggle('active', key === 'cli');
+
+      const c = CONCEPTS[key];
+      const panel = document.getElementById('xray-panel');
+      panel.innerHTML = `
+        <span class="xray-badge">${c.badge}</span>
+        <h3 class="xray-title">${c.title}</h3>
+        <div class="xray-analogy">${c.analogy}</div>
+        <pre class="xray-example mono">${escHtml(c.example)}</pre>
+        <div class="xray-trap">${c.trap}</div>
+        <div class="xray-cli-tip">${c.cli}</div>
+      `;
+    }
+
+    function jumpToConcept(key) {
+      selectConcept(key);
+      document.getElementById('sec-map').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* URL 주소 해부기 */
+    const URL_MODES = {
+      local: [
+        { cls: 'seg-proto', txt: 'http://', title: '통신 규칙 (HTTP)', desc: '내 컴퓨터 안에서 혼자 테스트할 때 쓰는 기본 통신 방식입니다. 암호화 설정 없이 바로 열립니다.' },
+        { cls: 'seg-ip', txt: '127.0.0.1', title: 'IP 주소 (내 PC 자기 자신 = localhost)', desc: '전 세계 모든 컴퓨터에서 "나 자신"을 가리키는 특수 IP입니다. 오직 내 컴퓨터 브라우저에서만 접속됩니다.' },
+        { cls: 'seg-port', txt: ':5000', title: 'Port 번호 (5000번 호실)', desc: '내 PC 안에서 파이썬 Flask 앱이 문을 열고 기다리고 있는 호실 번호입니다.' },
+        { cls: 'seg-api', txt: '/api/todos', title: 'API 경로 (주문 창구 이름)', desc: '5000번 앱 안에 들어온 뒤, "할 일 목록 담당 직원"에게 가달라는 세부 주소입니다.' },
+        { cls: 'seg-query', txt: '?status=진행중', title: '쿼리 조건 (필터 주문서)', desc: '물음표(?) 뒤는 옵션입니다. "전체 말고 진행중인 것만 골라서 줘!"라는 필터 조건입니다.' }
+      ],
+      lan: [
+        { cls: 'seg-proto', txt: 'http://', title: '사내망 통신 (HTTP)', desc: '같은 회사 와이파이·공유기 내부에서 팀원끼리 빠르게 접속할 때 사용합니다.' },
+        { cls: 'seg-ip', txt: '192.168.0.15', title: '사내 IP 주소 (내 PC의 사무실 내선번호)', desc: 'ipconfig(윈도우)나 ifconfig(맥/리눅스)로 확인한 내 PC 주소입니다. 같은 네트워크 팀원들이 이 주소로 들어옵니다.' },
+        { cls: 'seg-port', txt: ':10211', title: 'Port 번호 (대시보드 전용 문)', desc: '방화벽에서 10211번 포트를 허용해두면 팀원 PC 브라우저가 이 문으로 쏙 들어옵니다.' },
+        { cls: 'seg-api', txt: '/api/tasks', title: 'API 경로 (팀 업무 API)', desc: '팀원 누구나 이 API로 업무를 등록하면 내 PC의 공용 SQLite DB에 실시간 합쳐집니다.' },
+        { cls: 'seg-query', txt: '?assignee=민수', title: '담당자 필터 파라미터', desc: '팀원 중 "민수"가 맡은 업무만 걸러서 화면에 보여주는 조건입니다.' }
+      ],
+      web: [
+        { cls: 'seg-proto', txt: 'https://', title: '보안 암호화 통신 (HTTPS)', desc: '자물쇠(SSL 인증서)로 통신 내용을 암호화합니다. GitHub Pages 같은 외부 사이트에서 API를 부를 때 필수입니다!' },
+        { cls: 'seg-ip', txt: 'my-app.example.com', title: '도메인 이름 (IP 대신 외우기 쉬운 이름표)', desc: 'DNS가 이 도메인을 실제 서버의 공인 IP 주소로 자동 번역해줍니다.' },
+        { cls: 'seg-port', txt: '(:443 생략)', title: 'HTTPS 기본 포트 443', desc: 'https:// 주소는 기본적으로 443번 문으로 들어가므로 주소창에 숫자를 생략해도 자동 연결됩니다.' },
+        { cls: 'seg-api', txt: '/api/guestbook', title: 'API 경로 (리버스 프록시 분배)', desc: '안내 데스크(Nginx)가 경로를 보고 내부의 진짜 앱 포트(:8080 등)로 안전하게 토스합니다.' },
+        { cls: 'seg-query', txt: '?limit=30', title: '개수 제한 파라미터', desc: '최근 방명록 30건만 가볍게 내려달라는 조건입니다.' }
+      ]
+    };
+
+    let curUrlMode = 'local';
+    let curUrlSegIdx = 1;
+
+    function setUrlMode(mode) {
+      curUrlMode = mode;
+      curUrlSegIdx = 1;
+      document.querySelectorAll('[data-urlmode]').forEach(b => b.classList.toggle('active', b.dataset.urlmode === mode));
+      renderUrlBar();
+    }
+
+    function selectUrlSeg(idx) {
+      curUrlSegIdx = idx;
+      renderUrlBar();
+    }
+
+    function renderUrlBar() {
+      const segs = URL_MODES[curUrlMode];
+      const bar = document.getElementById('url-bar-visual');
+      bar.innerHTML = segs.map((s, i) => `
+        <span class="url-seg ${s.cls} ${i === curUrlSegIdx ? 'active' : ''}" onclick="selectUrlSeg(${i})">${escHtml(s.txt)}</span>
+      `).join('');
+
+      const active = segs[curUrlSegIdx] || segs[0];
+      document.getElementById('url-explain-box').innerHTML = `
+        <strong style="color:#fff;">🔍 ${active.title}</strong><br>
+        <span>${active.desc}</span>
+      `;
+    }
+
+    /* ============================================================
+       SECTION 2: 인터랙티브 시퀀스 다이어그램
+       ============================================================ */
+    const SCENARIOS = {
+      create: {
+        name: '할 일 1건 등록 (POST → DB INSERT)',
+        steps: [
+          {
+            from: 0, to: 1, type: 'req',
+            label: '① POST 192.168.0.15:5000/api/todos',
+            title: '1단계: 브라우저가 IP와 Port를 향해 택배 발송!',
+            desc: '사용자가 "보고서 작성"을 입력하고 [등록] 버튼을 누르면, 브라우저 JS(fetch)가 JSON 상자에 데이터를 담아 IP:Port 주소로 출발시킵니다.',
+            cli: '💡 CLI 팁: "등록 버튼 클릭 시 /api/todos로 POST fetch 요청을 보내게 해줘."',
+            packet: 'POST http://192.168.0.15:5000/api/todos HTTP/1.1\nContent-Type: application/json\n\n{\n  "title": "보고서 작성",\n  "assignee": "지민"\n}'
+          },
+          {
+            from: 1, to: 2, type: 'req',
+            label: '② 5000번 문 통과 ➔ Flask 앱 전달',
+            title: '2단계: IP 건물 도착 → 5000번 Port 문을 열고 API 서버로 입장',
+            desc: '네트워크가 해당 IP 컴퓨터를 찾아온 뒤, 5000번 포트에서 대기 중인 파이썬 Flask 서버의 /api/todos 함수로 요청을 넘겨줍니다.',
+            cli: '💡 CLI 팁: "app.py가 5000번 포트에서 /api/todos POST 요청을 받게 만들어줘."',
+            packet: '[Network] Destination IP: 192.168.0.15 (Matched)\n[Port]    TCP :5000 -> python app.py (Listening)\n[Route]   @app.route("/api/todos", methods=["POST"])'
+          },
+          {
+            from: 2, to: 3, type: 'req',
+            label: '③ SQL: INSERT INTO todos VALUES (...)',
+            title: '3단계: API 서버가 검증 후 SQLite DB에 영구 기록',
+            desc: 'API 직원이 "제목이 비어있진 않나?" 검사한 뒤, SQLite DB(dashboard.db) 파일에 새 줄(Row)을 INSERT 합니다.',
+            cli: '💡 CLI 팁: "빈 제목은 400 에러를 반환하고, 정상이면 SQLite todos 테이블에 INSERT 해줘."',
+            packet: 'INSERT INTO todos (title, assignee, status)\nVALUES ("보고서 작성", "지민", "진행중");\n\n-- COMMIT 완료 (새 ID = 4번 발급!)'
+          },
+          {
+            from: 3, to: 2, type: 'res',
+            label: '④ 저장 완료! (id: 4 반환)',
+            title: '4단계: DB가 "안전하게 금고에 넣었습니다!" 응답',
+            desc: 'SQLite가 디스크 파일에 저장을 끝내고 새로 생성된 고유번호(id: 4)를 API 서버에 돌려줍니다.',
+            cli: '💡 CLI 팁: "저장 직후 새로 생성된 id를 함께 JSON으로 돌려줘."',
+            packet: 'SQLite Result: OK (1 row inserted)\nlastrowid = 4\ndashboard.db synced to disk.'
+          },
+          {
+            from: 2, to: 0, type: 'res',
+            label: '⑤ 201 Created + JSON 영수증 반환',
+            title: '5단계: API가 브라우저에게 "등록 성공!" JSON 영수증 발송',
+            desc: 'HTTP 상태코드 201(생성됨)과 함께 방금 저장된 데이터 JSON을 브라우저로 돌려보냅니다.',
+            cli: '💡 CLI 팁: "성공 시 201 상태코드와 함께 저장된 객체 JSON을 응답해줘."',
+            packet: 'HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\n  "ok": true,\n  "item": { "id": 4, "title": "보고서 작성", "status": "진행중" }\n}'
+          },
+          {
+            from: 0, to: 0, type: 'self',
+            label: '⑥ 화면에 새 카드 즉시 추가 ✨',
+            title: '6단계: 브라우저가 영수증을 보고 화면에 카드를 그려줌!',
+            desc: '브라우저 JS가 응답을 받아 목록 맨 위에 새 카드를 띄웁니다. 이제 새로고침(F5)을 해도 DB에 저장되어 있으니 안 사라집니다!',
+            cli: '💡 CLI 팁: "POST 성공 응답을 받으면 입력창을 비우고 목록을 자동 새로고침해줘."',
+            packet: '// 브라우저 화면 갱신\ninput.value = "";\nawait loadTodoList();\nshowToast("새 할 일이 DB에 저장되었습니다!");'
+          }
+        ]
+      },
+      read: {
+        name: '목록 불러오기 (GET → DB SELECT)',
+        steps: [
+          {
+            from: 0, to: 1, type: 'req',
+            label: '① 페이지 열림 → GET /api/todos',
+            title: '1단계: 웹페이지를 열자마자 최신 목록 요청',
+            desc: '사용자가 대시보드에 접속하면 JavaScript가 자동으로 GET 요청을 날려 "지금 DB에 들어있는 목록 전부 주세요!"라고 외칩니다.',
+            cli: '💡 CLI 팁: "페이지 로드 시 /api/todos를 GET 호출해서 표를 그려줘."',
+            packet: 'GET http://127.0.0.1:5000/api/todos HTTP/1.1\nAccept: application/json'
+          },
+          {
+            from: 1, to: 2, type: 'req',
+            label: '② :5000 포트 통과 → API 함수 실행',
+            title: '2단계: 포트 문을 통과해 백엔드 조회 함수 도착',
+            desc: 'GET 요청은 데이터를 바꾸지 않고 "읽기"만 하는 안전한 요청입니다. 5000번 포트의 Flask 함수가 받습니다.',
+            cli: '💡 CLI 팁: "GET /api/todos는 최신순(ORDER BY id DESC)으로 정렬해줘."',
+            packet: '[Flask] GET /api/todos -> get_todos() 호출'
+          },
+          {
+            from: 2, to: 3, type: 'req',
+            label: '③ SQL: SELECT * FROM todos ORDER BY id DESC',
+            title: '3단계: API가 DB 서류함에서 목록 꺼내기',
+            desc: 'SELECT 명령어로 todos 테이블의 모든 행을 최신순으로 읽어옵니다.',
+            cli: '💡 CLI 팁: "완료된 항목도 함께 가져오되 최신 등록순으로 정렬해줘."',
+            packet: 'SELECT id, title, status, updated_at\nFROM todos\nORDER BY id DESC\nLIMIT 50;'
+          },
+          {
+            from: 3, to: 2, type: 'res',
+            label: '④ 3건의 행(Row) 데이터 반환',
+            title: '4단계: DB가 조회된 3줄의 표 데이터를 API에 전달',
+            desc: 'DB는 0.002초 만에 3건의 데이터를 꺼내 API 서버에 건네줍니다.',
+            cli: '💡 CLI 팁: "DB 커넥션은 조회 후 안전하게 close 하도록 with 문으로 짜줘."',
+            packet: 'Rows returned: 3\n[(3, "API 연동", "진행중"), (2, "포트 점검", "완료"), (1, "DB 생성", "완료")]'
+          },
+          {
+            from: 2, to: 0, type: 'res',
+            label: '⑤ 200 OK + JSON 배열 전송',
+            title: '5단계: API가 표 데이터를 JSON 배열로 포장해 브라우저로 전달',
+            desc: '브라우저가 이해할 수 있는 표준 JSON 배열([...])로 변환해 내려보냅니다.',
+            cli: '💡 CLI 팁: "jsonify로 items 배열과 total 건수를 같이 내려줘."',
+            packet: 'HTTP/1.1 200 OK\n{\n  "total": 3,\n  "items": [\n    {"id": 3, "title": "API 연동", "status": "진행중"},\n    {"id": 2, "title": "포트 점검", "status": "완료"}\n  ]\n}'
+          }
+        ]
+      },
+      team: {
+        name: '팀원 PC 사내망 접속 (IP + 방화벽 Port)',
+        steps: [
+          {
+            from: 2, to: 1, type: 'req',
+            label: '① 내 PC 서버를 0.0.0.0:10211 로 오픈',
+            title: '1단계: 내 PC가 "외부 문(0.0.0.0)"을 열어둠',
+            desc: '127.0.0.1로 켜면 나 혼자만 볼 수 있지만, 0.0.0.0으로 켜면 같은 사무실 와이파이/랜선 모든 방문객을 맞이할 준비가 됩니다.',
+            cli: '💡 CLI 팁: "팀원이 접속할 수 있게 app.run(host=\'0.0.0.0\', port=10211)로 실행해줘."',
+            packet: '* Running on http://127.0.0.1:10211\n* Running on http://192.168.0.15:10211 (팀원 공유 주소!)'
+          },
+          {
+            from: 0, to: 1, type: 'req',
+            label: '② 팀원 브라우저: http://192.168.0.15:10211',
+            title: '2단계: 팀원이 주소창에 내 사내 IP와 포트 입력',
+            desc: '옆자리 팀원이 본인 크롬 브라우저에서 내 PC의 IP(192.168.0.15)와 포트(10211)를 입력해 접속합니다.',
+            cli: '💡 CLI 팁: "서버 시작할 때 팀원에게 복사해서 알려줄 사내 IP 접속 주소를 출력해줘."',
+            packet: '[팀원 PC: 192.168.0.22] ---> [내 PC: 192.168.0.15:10211]\nGET / HTTP/1.1'
+          },
+          {
+            from: 1, to: 1, type: 'self',
+            label: '③ 윈도우 방화벽 경비실: 10211번 허용 체크!',
+            title: '3단계: 방화벽 경비실이 10211번 포트 통행 허가',
+            desc: '만약 팀원 화면이 무한 로딩이라면 99% 윈도우 방화벽이 10211 문을 막고 있기 때문입니다. 인바운드 규칙에서 10211을 허용하면 바로 통과!',
+            cli: '💡 CLI 팁: "윈도우 방화벽에서 10211 포트를 허용하는 PowerShell 명령어 알려줘."',
+            packet: 'netsh advfirewall firewall add rule name="Dashboard26" dir=in action=allow protocol=TCP localport=10211'
+          },
+          {
+            from: 1, to: 2, type: 'req',
+            label: '④ 방화벽 통과 → 내 PC Flask 서버 응답',
+            title: '4단계: 내 PC 앱이 팀원 화면에 대시보드 전송',
+            desc: '팀원 컴퓨터에는 파이썬이나 DB를 전혀 설치하지 않았는데도, 브라우저만으로 완벽한 대시보드가 뜹니다!',
+            cli: '💡 CLI 팁: "누가 접속했는지 팀원 선택 팝업을 띄워줘."',
+            packet: 'HTTP/1.1 200 OK (index.html + style.css + app.js 전달 완료)'
+          },
+          {
+            from: 2, to: 3, type: 'res',
+            label: '⑤ 내 PC의 공용 dashboard.db 동시 읽기/쓰기',
+            title: '5단계: 팀원이 글을 쓰면 내 PC의 SQLite DB에 바로 합쳐짐!',
+            desc: '모든 팀원이 내 PC의 똑같은 dashboard.db 하나를 바라보므로 실시간 팀 협업이 완성됩니다.',
+            cli: '💡 CLI 팁: "여러 팀원이 동시에 써도 DB 잠김이 없게 SQLite WAL 모드를 켜줘."',
+            packet: 'PRAGMA journal_mode=WAL;\n-- 팀원 A 등록 완료 -> 팀원 B 화면에 즉시 반영!'
+          }
+        ]
+      },
+      error: {
+        name: '장애 발생 추적 (포트 충돌 / CORS / 500)',
+        steps: [
+          {
+            from: 0, to: 1, type: 'err',
+            label: '① 에러 A: ERR_CONNECTION_REFUSED (문이 닫힘!)',
+            title: '에러 A: 브라우저가 문을 두드렸는데 서버가 꺼져있음',
+            desc: 'IP와 포트까지 찾아갔지만 해당 포트에 실행 중인 서버가 없거나, 방화벽이 막고 있을 때 뜹니다.',
+            cli: '💡 CLI 해결 지시: "5000번 포트 서버가 켜져있는지 확인하고, 꺼져있으면 실행해줘."',
+            packet: '❌ Failed to load resource: net::ERR_CONNECTION_REFUSED\n원인: python app.py가 꺼져있거나 포트 번호가 다름!'
+          },
+          {
+            from: 1, to: 1, type: 'err',
+            label: '② 에러 B: Address already in use (포트 충돌!)',
+            title: '에러 B: 같은 포트(5000호)에 앱을 두 번 켜려고 함',
+            desc: '이미 아까 켜둔 터미널이 5000번 포트를 차지하고 있는데, 새 터미널에서 또 5000번으로 켜려고 해서 부딪힌 상황입니다.',
+            cli: '💡 CLI 해결 지시: "Address already in use 에러가 났어. 기존 5000번 프로세스를 종료하고 다시 켜줘."',
+            packet: '❌ OSError: [Errno 98] Address already in use (Port 5000)\n해결: 기존 PID 종료 또는 포트를 5001로 변경'
+          },
+          {
+            from: 2, to: 0, type: 'err',
+            label: '③ 에러 C: Blocked by CORS policy (통행증 없음!)',
+            title: '에러 C: GitHub Pages → 내 PC API 호출 시 브라우저 보안 차단',
+            desc: '다른 도메인끼리 통신할 때 API 서버가 Access-Control-Allow-Origin 통행증 헤더를 안 찍어주면 브라우저가 응답을 막아버립니다.',
+            cli: '💡 CLI 해결 지시: "CORS 에러가 나. Flask에 flask-cors를 적용해서 내 GitHub Pages 도메인을 허용해줘."',
+            packet: '❌ Access to fetch at "https://api..." has been blocked by CORS policy:\nNo "Access-Control-Allow-Origin" header is present.'
+          },
+          {
+            from: 2, to: 3, type: 'err',
+            label: '④ 에러 D: 500 Internal Server Error (DB 컬럼 오타!)',
+            title: '에러 D: API 서버 내부 코드 또는 SQL 쿼리에서 터짐',
+            desc: '요청은 잘 도착했는데, DB에 없는 컬럼 이름을 조회하는 등 파이썬 코드 에러가 발생했습니다. 터미널의 빨간 로그 마지막 5줄을 CLI에 복붙하면 10초 만에 해결됩니다!',
+            cli: '💡 CLI 해결 지시: "500 에러가 났어. 아래 터미널 에러 로그 보고 원인 고쳐줘: [로그 붙여넣기]"',
+            packet: '❌ sqlite3.OperationalError: no such column: memo\n해결: ALTER TABLE todos ADD COLUMN memo TEXT DEFAULT "";'
+          }
+        ]
+      }
+    };
+
+    let curScKey = 'create';
+    let curSeqStep = 0;
+    let seqPlayTimer = null;
+
+    function loadScenario(key) {
+      stopSeqPlay();
+      curScKey = key;
+      curSeqStep = 0;
+      document.querySelectorAll('#scenario-tabs .tab-chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.sc === key);
+      });
+      renderSequence();
+    }
+
+    function renderSequence() {
+      const sc = SCENARIOS[curScKey];
+      const body = document.getElementById('seq-body');
+
+      // 4개 컬럼의 중심 좌표(%) : 12.5%, 37.5%, 62.5%, 87.5%
+      const centers = [12.5, 37.5, 62.5, 87.5];
+
+      let html = `
+        <div class="seq-lifelines">
+          <div class="seq-lifeline"></div>
+          <div class="seq-lifeline"></div>
+          <div class="seq-lifeline"></div>
+          <div class="seq-lifeline"></div>
+        </div>
+      `;
+
+      sc.steps.forEach((st, idx) => {
+        const stateCls = idx === curSeqStep ? 'active' : (idx < curSeqStep ? 'past' : 'future');
+        const typeCls = st.type === 'res' ? 'type-res' : (st.type === 'err' ? 'type-err' : 'type-req');
+
+        if (st.from === st.to) {
+          const cx = centers[st.from];
+          html += `
+            <div class="seq-row ${stateCls} ${typeCls}" onclick="selectSeqStep(${idx})">
+              <div class="seq-arrow-box" style="left:${cx}%; transform:translate(-50%,-50%);">
+                <div class="seq-self-pill">${escHtml(st.label)}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const leftPct = Math.min(centers[st.from], centers[st.to]);
+          const widthPct = Math.abs(centers[st.to] - centers[st.from]);
+          const dirCls = st.to > st.from ? 'dir-right' : 'dir-left';
+          html += `
+            <div class="seq-row ${stateCls} ${typeCls}" onclick="selectSeqStep(${idx})">
+              <div class="seq-arrow-box ${dirCls}" style="left:${leftPct}%; width:${widthPct}%;">
+                <div class="seq-label">${escHtml(st.label)}</div>
+                <div class="seq-line">
+                  <span class="seq-packet-dot"></span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      body.innerHTML = html;
+
+      // 활성 참여자 박스 점등
+      const cur = sc.steps[curSeqStep];
+      document.querySelectorAll('#seq-actors .seq-actor').forEach(el => {
+        const aIdx = Number(el.dataset.actor);
+        el.classList.toggle('lit', aIdx === cur.from || aIdx === cur.to);
+      });
+
+      // 인스펙터 업데이트
+      document.getElementById('seq-step-badge').textContent = `STEP ${curSeqStep + 1} / ${sc.steps.length}`;
+      document.getElementById('seq-ins-title').textContent = cur.title;
+      document.getElementById('seq-ins-desc').textContent = cur.desc;
+      document.getElementById('seq-ins-cli').textContent = cur.cli;
+      document.getElementById('seq-ins-packet').textContent = cur.packet;
+    }
+
+    function selectSeqStep(idx) {
+      const sc = SCENARIOS[curScKey];
+      curSeqStep = Math.max(0, Math.min(sc.steps.length - 1, idx));
+      renderSequence();
+    }
+
+    function moveSeq(delta) {
+      const sc = SCENARIOS[curScKey];
+      curSeqStep = (curSeqStep + delta + sc.steps.length) % sc.steps.length;
+      renderSequence();
+    }
+
+    function stopSeqPlay() {
+      if (seqPlayTimer) {
+        clearInterval(seqPlayTimer);
+        seqPlayTimer = null;
+      }
+      const btn = document.getElementById('btn-seq-play');
+      if (btn) btn.textContent = '▶ 시퀀스 자동 재생';
+    }
+
+    function toggleSeqPlay() {
+      if (seqPlayTimer) {
+        stopSeqPlay();
+        return;
+      }
+      const btn = document.getElementById('btn-seq-play');
+      btn.textContent = '⏸ 자동 재생 중...';
+      seqPlayTimer = setInterval(() => {
+        const sc = SCENARIOS[curScKey];
+        if (curSeqStep >= sc.steps.length - 1) {
+          curSeqStep = 0;
+        } else {
+          curSeqStep++;
+        }
+        renderSequence();
+      }, 2400);
+    }
+
+    /* ============================================================
+       SECTION 3: Port 아파트 & API ↔ DB 실시간 실험실
+       ============================================================ */
+    let bindAll = false;
+    let portsData = [
+      { port: 80, name: 'HTTP 기본 웹', desc: '일반 웹사이트 기본 문', open: false, conflict: false },
+      { port: 443, name: 'HTTPS 보안 웹', desc: 'SSL 암호화 문 (Nginx)', open: true, conflict: false },
+      { port: 5000, name: 'Flask 연습 앱', desc: 'python app.py 실행 중', open: true, conflict: false },
+      { port: 10211, name: 'dashboard26', desc: '팀 업무 관제 대시보드', open: true, conflict: false }
+    ];
+
+    function renderPorts() {
+      const ipLabel = document.getElementById('building-ip-label');
+      const bindBtn = document.getElementById('btn-bind-toggle');
+      if (bindAll) {
+        ipLabel.textContent = '🏢 사내 공유: 0.0.0.0 (192.168.0.15 팀원 접속 OK)';
+        bindBtn.textContent = '🏠 127.0.0.1 혼자쓰기 전환';
+      } else {
+        ipLabel.textContent = '🏠 내 PC 전용: 127.0.0.1 (나만 접속 가능)';
+        bindBtn.textContent = '🏢 0.0.0.0 팀공유 켜기';
+      }
+
+      document.getElementById('port-grid').innerHTML = portsData.map((p, i) => `
+        <div class="port-room ${p.conflict ? 'conflict' : (p.open ? 'open' : 'closed')}" onclick="togglePort(${i})">
+          <div class="port-top">
+            <span class="port-num mono">:${p.port}호</span>
+            <span class="port-st">${p.conflict ? '💥 충돌!' : (p.open ? '🟢 열림' : '⚫ 닫힘')}</span>
+          </div>
+          <div style="font-size:13px; font-weight:800; color:#fff;">${p.name}</div>
+          <div style="font-size:11.5px; color:var(--muted);">${p.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleBindMode() {
+      bindAll = !bindAll;
+      renderPorts();
+      document.getElementById('port-log').innerHTML = bindAll
+        ? '<span style="color:#6ee7b7;">✅ 0.0.0.0 바인딩 활성화!</span> 이제 같은 와이파이/사내망 팀원이 <b>http://192.168.0.15:10211</b> 로 접속할 수 있습니다.'
+        : '<span style="color:#7dd3fc;">🔒 127.0.0.1 로컬 전용 모드!</span> 보안상 안전하며 오직 내 PC 브라우저에서만 열립니다.';
+    }
+
+    function togglePort(idx) {
+      const p = portsData[idx];
+      p.conflict = false;
+      p.open = !p.open;
+      renderPorts();
+      document.getElementById('port-log').innerHTML = p.open
+        ? `<span style="color:#6ee7b7;">🟢 :${p.port} 포트 서버 ON!</span> 브라우저에서 <b>http://${bindAll ? '192.168.0.15' : '127.0.0.1'}:${p.port}</b> 로 접속할 수 있습니다.`
+        : `<span style="color:#fcd34d;">⚫ :${p.port} 포트 종료됨.</span> 지금 이 주소로 접속하면 <b>ERR_CONNECTION_REFUSED</b>가 뜹니다.`;
+    }
+
+    function simulatePortConflict() {
+      const p5000 = portsData.find(p => p.port === 5000);
+      p5000.open = true;
+      p5000.conflict = true;
+      renderPorts();
+      document.getElementById('port-log').innerHTML =
+        '<span style="color:#fda4af;">💥 OSError: [Errno 98] Address already in use (Port 5000)!</span><br>' +
+        '👉 이미 5000호에 Flask 앱이 켜져있는데 또 실행했습니다! CLI에 <b>"5000 포트 점유 프로세스 종료하고 다시 켜줘"</b>라고 치면 1초 해결!';
+    }
+
+    function resetPorts() {
+      portsData.forEach(p => { p.conflict = false; });
+      portsData[2].open = true;
+      renderPorts();
+      document.getElementById('port-log').innerHTML = '<span style="color:#6ee7b7;">🔧 충돌이 해결되고 포트가 정상화되었습니다!</span>';
+    }
+
+    /* API <-> DB 실시간 실험실 */
+    let labDbRows = [
+      { id: 1, title: 'SQLite DB 테이블 생성', status: '완료', updated: '10:02' },
+      { id: 2, title: '팀 공유 포트 10211 오픈', status: '완료', updated: '10:15' },
+      { id: 3, title: '실시간 API 연동 테스트', status: '진행중', updated: '10:28' }
+    ];
+    let labNextId = 4;
+    let lastFlashId = null;
+
+    function nowHm() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function renderLabDb() {
+      const tbody = document.getElementById('lab-db-tbody');
+      if (labDbRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:18px;">테이블이 비어있습니다. [POST 추가] 버튼을 눌러보세요!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = labDbRows.map(r => `
+        <tr class="${r.id === lastFlashId ? 'row-flash' : ''}">
+          <td class="mono" style="color:#38bdf8; font-weight:800;">#${r.id}</td>
+          <td>${escHtml(r.title)}</td>
+          <td><span class="st-pill ${r.status === '완료' ? 'st-done' : 'st-doing'}">${r.status}</span></td>
+          <td class="mono" style="color:var(--muted); font-size:11.5px;">${r.updated}</td>
+        </tr>
+      `).join('');
+    }
+
+    function runApiLab(method) {
+      const wire = document.getElementById('lab-sql-wire');
+      const inputEl = document.getElementById('lab-todo-input');
+      const titleVal = (inputEl.value || '').trim() || '새 바이브코딩 실습';
+
+      if (method === 'GET') {
+        lastFlashId = labDbRows.length ? labDbRows[0].id : null;
+        wire.textContent =
+          `📡 [HTTP] GET /api/todos  ➔  200 OK (${labDbRows.length}건 반환)\n` +
+          `🗄️ [SQL]  SELECT id, title, status, updated FROM todos ORDER BY id DESC;`;
+        renderLabDb();
+        return;
+      }
+
+      if (method === 'POST') {
+        const newRow = { id: labNextId++, title: titleVal, status: '진행중', updated: nowHm() };
+        labDbRows.unshift(newRow);
+        lastFlashId = newRow.id;
+        wire.textContent =
+          `📡 [HTTP] POST /api/todos  {"title": "${titleVal}"}  ➔  201 Created\n` +
+          `🗄️ [SQL]  INSERT INTO todos (title, status) VALUES ("${titleVal}", "진행중");  -- id #${newRow.id} 생성!`;
+        inputEl.value = '';
+        renderLabDb();
+        return;
+      }
+
+      if (method === 'PATCH') {
+        if (!labDbRows.length) {
+          wire.textContent = '⚠️ 수정할 행이 없습니다. 먼저 [POST 추가]로 1건을 만들어보세요!';
+          return;
+        }
+        const target = labDbRows.find(r => r.status === '진행중') || labDbRows[0];
+        target.status = target.status === '완료' ? '진행중' : '완료';
+        target.updated = nowHm();
+        lastFlashId = target.id;
+        wire.textContent =
+          `📡 [HTTP] PATCH /api/todos/${target.id}  {"status": "${target.status}"}  ➔  200 OK\n` +
+          `🗄️ [SQL]  UPDATE todos SET status = "${target.status}" WHERE id = ${target.id};`;
+        renderLabDb();
+        return;
+      }
+
+      if (method === 'DELETE') {
+        if (!labDbRows.length) {
+          wire.textContent = '⚠️ 삭제할 행이 없습니다. 먼저 [POST 추가]로 1건을 만들어보세요!';
+          return;
+        }
+        const removed = labDbRows.shift();
+        lastFlashId = null;
+        wire.textContent =
+          `📡 [HTTP] DELETE /api/todos/${removed.id}  ➔  200 OK (삭제 완료)\n` +
+          `🗄️ [SQL]  DELETE FROM todos WHERE id = ${removed.id};  -- "${removed.title}" 제거됨`;
+        renderLabDb();
+      }
+    }
+
+    /* ============================================================
+       SECTION 4: CLI 이미지 트레이닝 도장
+       ============================================================ */
+    const MISSIONS = [
+      {
+        id: 'start',
+        tag: 'MISSION 01 · 첫 시작',
+        title: '🚀 프로젝트 폴더 들어가서 CLI 켜기',
+        sub: '터미널 열고 첫 말 거는 법',
+        bad: '대시보드 만들어줘',
+        badWhy: '어디에, 어떤 기술로, 어떤 화면을 만들지 정보가 전혀 없어서 AI가 엉뚱한 구조를 만들 수 있습니다.',
+        good: '현재 폴더에 Python Flask + SQLite(dashboard.db) 기반 팀 할 일 대시보드를 만들어줘. 포트는 5000번으로 하고, 실행 방법도 README.md에 적어줘.',
+        goodWhy: '폴더 위치, 언어(Flask), DB(SQLite), 포트(5000), 문서화까지 한 번에 명확히 짚어줘서 첫 시도부터 깔끔하게 완성됩니다.',
+        formula: ['📂 위치: 현재 폴더', '⚙️ 기술: Flask + SQLite', '🚪 포트: 5000', '📝 산출물: 실행가이드'],
+        cmdPreview: 'cd my-dashboard && gemini',
+        simSteps: [
+          { cls: 't-dim', text: '$ cd my-dashboard && gemini' },
+          { cls: 't-ok', text: '✨ Gemini CLI 준비 완료! (작업 경로: ~/my-dashboard)' },
+          { cls: 't-ai', text: '🤖 [사전 설명] Flask 서버(app.py)와 SQLite 금고(dashboard.db)를 만들고 5000번 포트로 열어드릴게요.' },
+          { cls: 't-cmd', text: '  ├─ [생성] app.py (GET/POST /api/todos 포함)' },
+          { cls: 't-cmd', text: '  ├─ [생성] templates/index.html (다크 반응형 UI)' },
+          { cls: 't-cmd', text: '  └─ [초기화] dashboard.db (todos 테이블 생성 완료)' },
+          { cls: 't-ok', text: '✅ 완료! 브라우저에서 http://127.0.0.1:5000 으로 확인해보세요.' }
+        ]
+      },
+      {
+        id: 'db_add',
+        tag: 'MISSION 02 · DB 확장',
+        title: '🗄️ 기존 데이터 살리며 DB 컬럼 추가',
+        sub: '백업 + ALTER TABLE 안전 공식',
+        bad: '할 일에 메모랑 우선순위 넣어줘',
+        badWhy: '"기존 DB 보존"과 "백업"을 언급하지 않으면 초보 환경에서 DB를 초기화해버릴 위험이 있습니다.',
+        good: '먼저 dashboard.db를 backup 폴더에 날짜별로 백업해줘. 기존 데이터는 절대 지우지 말고 todos 테이블에 memo, priority 컬럼을 추가한 뒤 API와 화면 입력창도 같이 연결해줘.',
+        goodWhy: '백업 → 기존 데이터 보존 → DB/API/화면 3단 동시 연결을 지시하는 실무 최강 공식입니다.',
+        formula: ['💾 안전: 먼저 백업', '🛡️ 제약: 기존 데이터 보존', '🗄️ DB: 컬럼 2개 추가', '🔌 연동: API+UI 동시 반영'],
+        cmdPreview: 'gemini > DB 컬럼 안전 추가',
+        simSteps: [
+          { cls: 't-ok', text: '💾 [자동 백업] backup/dashboard_20261205.db 복사 완료!' },
+          { cls: 't-ai', text: '🗄️ [DB 마이그레이션] 기존 행 24건을 유지하며 컬럼만 안전하게 추가합니다.' },
+          { cls: 't-cmd', text: '  ├─ ALTER TABLE todos ADD COLUMN memo TEXT DEFAULT "";' },
+          { cls: 't-cmd', text: '  ├─ ALTER TABLE todos ADD COLUMN priority TEXT DEFAULT "보통";' },
+          { cls: 't-cmd', text: '  └─ app.py API & index.html 입력 폼 업데이트 완료' },
+          { cls: 't-ok', text: '✅ 기존 24건 무손실 검증 통과! 이제 메모와 우선순위를 저장할 수 있습니다.' }
+        ]
+      },
+      {
+        id: 'api_connect',
+        tag: 'MISSION 03 · API 연결',
+        title: '🔌 버튼 클릭 → API → DB 저장 연결',
+        sub: '화면과 백엔드 이어 붙이기',
+        bad: '완료 버튼 눌러도 새로고침하면 풀려',
+        badWhy: '원인을 모른 채 증상만 말하면 프론트 임시저장(localStorage)으로 대충 때울 수 있습니다.',
+        good: '할 일 카드의 [완료] 버튼을 누르면 브라우저가 PATCH /api/todos/<id> API를 호출해서 SQLite DB의 status를 "완료"로 업데이트하고, 새로고침해도 유지되게 고쳐줘.',
+        goodWhy: 'HTTP 메서드(PATCH), API 경로, DB 컬럼까지 콕 집어줘서 프론트-백엔드 연결이 100% 정확해집니다.',
+        formula: ['🖱️ 이벤트: 완료 버튼 클릭', '🔌 API: PATCH /api/todos/<id>', '🗄️ DB: status 업데이트', '✅ 검증: F5 새로고침 유지'],
+        cmdPreview: 'gemini > API-DB 연결 수정',
+        simSteps: [
+          { cls: 't-ai', text: '🔍 [원인 진단] 현재 버튼이 화면 CSS 클래스만 바꾸고 백엔드 API를 호출하지 않고 있었습니다.' },
+          { cls: 't-cmd', text: '  ├─ [수정] app.py: @app.route("/api/todos/<int:tid>", methods=["PATCH"]) 추가' },
+          { cls: 't-cmd', text: '  ├─ [수정] static/app.js: fetch(`/api/todos/${id}`, { method: "PATCH" }) 연결' },
+          { cls: 't-cmd', text: '  └─ [테스트] curl -X PATCH http://127.0.0.1:5000/api/todos/1 -> 200 OK' },
+          { cls: 't-ok', text: '✅ 완료! 이제 F5를 눌러도 완료 상태가 DB에서 그대로 불러와집니다.' }
+        ]
+      },
+      {
+        id: 'lan_share',
+        tag: 'MISSION 04 · 팀원 공유',
+        title: '🌐 내 PC 서버를 사내망 팀원에게 공유',
+        sub: '0.0.0.0 바인딩 + IP/Port 확인',
+        bad: '다른 사람도 들어오게 해줘',
+        badWhy: '외부 인터넷 배포인지, 같은 사무실 사내망 공유인지 몰라서 불필요한 클라우드 설정을 할 수 있습니다.',
+        good: '같은 사내망 팀원들이 내 PC 대시보드에 접속할 수 있게 Flask를 host="0.0.0.0", port=10211로 실행하는 start_team.bat을 만들어줘. 실행 시 내 사내 IP 접속 주소를 화면에 띄워줘.',
+        goodWhy: '사내망 범위, 0.0.0.0, 고정 포트, 원클릭 배치파일까지 한 번에 끝내는 완벽한 지시입니다.',
+        formula: ['🏢 범위: 같은 사내망', '🌐 바인딩: 0.0.0.0', '🚪 포트: 10211', '🖱️ 편의: 원클릭 bat + IP 출력'],
+        cmdPreview: 'start_team.bat',
+        simSteps: [
+          { cls: 't-cmd', text: '  ├─ [생성] start_team.bat (가상환경 자동 활성화 + 0.0.0.0:10211 실행)' },
+          { cls: 't-cmd', text: '  └─ [감지] 현재 사내 IPv4 주소: 192.168.0.15' },
+          { cls: 't-ok', text: '🚀 팀 공유 서버 시작됨! 팀원 브라우저 주소창에 아래 주소를 입력하세요:' },
+          { cls: 't-warn', text: '   👉 http://192.168.0.15:10211' },
+          { cls: 't-dim', text: '   (※ 접속 안 될 시 Windows 방화벽 인바운드 10211 포트 허용)' }
+        ]
+      },
+      {
+        id: 'error_fix',
+        tag: 'MISSION 05 · 에러 1초 해결',
+        title: '💥 포트 충돌 · 500 · CORS 에러 해결',
+        sub: '에러 로그 복붙 3단계 공식',
+        bad: '안 돼요 고쳐주세요',
+        badWhy: '무슨 에러인지, 브라우저 에러인지 서버 에러인지 알 수 없어 AI가 추측만 하게 됩니다.',
+        good: '할 일 등록 버튼 눌렀을 때 에러가 났어. 원인을 분석해서 고쳐주고 테스트까지 해줘. [브라우저 콘솔/터미널 에러 로그 그대로 붙여넣기]',
+        goodWhy: '에러를 외울 필요 없습니다! "무엇을 눌렀는지 + 빨간 에러 메시지 복붙"만 하면 AI가 10초 안에 해결합니다.',
+        formula: ['🎬 직전 행동', '📋 빨간 로그 원문 복붙', '🔧 원인 설명 + 수정', '🧪 재현 테스트 요청'],
+        cmdPreview: 'gemini > 에러 로그 분석 요청',
+        simSteps: [
+          { cls: 't-err', text: '❌ [입력된 로그] OSError: [Errno 98] Address already in use (Port 5000)' },
+          { cls: 't-ai', text: '🩺 [진단] 이전 세션에서 켜둔 파이썬 서버(PID 14820)가 5000번 포트를 아직 점유 중입니다.' },
+          { cls: 't-cmd', text: '  ├─ [조치] 기존 5000번 점유 프로세스 안전 종료' },
+          { cls: 't-cmd', text: '  └─ [재실행] python app.py (Port 5000 정상 바인딩)' },
+          { cls: 't-ok', text: '✅ 200 OK 확인 완료! 이제 에러 없이 정상 접속됩니다.' }
+        ]
+      },
+      {
+        id: 'ui_design',
+        tag: 'MISSION 06 · 디자인 & 반응형',
+        title: '🎨 PC·모바일 반응형으로 예쁘게 꾸미기',
+        sub: '다크 글래스모피즘 + 모바일 깨짐 제로',
+        bad: '좀 더 예쁘게 만들어줘',
+        badWhy: '"예쁘게"는 추상적이라 매번 스타일이 제각각 바뀝니다.',
+        good: '배경은 딥 다크(#07080d) 글래스모피즘 카드 스타일로 통일하고, 갤럭시 S24 울트라(가로 390px) 모바일 화면에서도 가로 스크롤 없이 버튼(높이 44px 이상)이 편하게 눌리게 반응형 CSS를 다듬어줘.',
+        goodWhy: '색상 코드, 스타일 키워드, 모바일 기준 폭과 터치 높이까지 수치로 알려주면 디자이너급 결과가 나옵니다.',
+        formula: ['🎨 테마: #07080d 글래스모피즘', '📱 기기: 모바일 390px 기준', '👆 UX: 터치 44px+', '🚫 제약: 가로 오버플로우 0'],
+        cmdPreview: 'gemini > UI 반응형 업그레이드',
+        simSteps: [
+          { cls: 't-ai', text: '🎨 [UI 개선] 다크 글래스모피즘 토큰과 모바일 @media (max-width: 680px) 규칙을 적용합니다.' },
+          { cls: 't-cmd', text: '  ├─ [수정] static/style.css: backdrop-filter: blur(16px) & 네온 보더' },
+          { cls: 't-cmd', text: '  ├─ [수정] 모바일 카드 1열 자동 전환 + 버튼 min-height: 44px 적용' },
+          { cls: 't-cmd', text: '  └─ [점검] 390px 뷰포트 가로 오버플로우(scrollWidth <= innerWidth) 통과' },
+          { cls: 't-ok', text: '✅ PC 와이드 & 스마트폰 양쪽 모두 깔끔하게 정렬되었습니다!' }
+        ]
+      },
+      {
+        id: 'backup_undo',
+        tag: 'MISSION 07 · 백업 & 되돌리기',
+        title: '💾 망가지기 전 세이브 & 안전 복구',
+        sub: 'Git 세이브 포인트 활용법',
+        bad: '아까 잘 되던 걸로 돌려줘',
+        badWhy: '미리 커밋(세이브)이나 백업을 해두지 않으면 정확히 어느 시점인지 찾기 어렵습니다.',
+        good: '지금 잘 작동하는 상태를 git commit으로 세이브 포인트("feat: 차트 완성")로 남겨줘. 만약 다음 작업이 꼬이면 이 시점으로 안전하게 되돌릴 수 있게 해줘.',
+        goodWhy: '게임의 세이브 파일처럼 큰 기능을 붙이기 전마다 git commit을 습관화하면 절대 망할 일이 없습니다.',
+        formula: ['💾 행동: git commit 세이브', '🏷️ 이름: 한글/영문 요약', '🛡️ 효과: 언제든 1초 롤백'],
+        cmdPreview: 'git add -A && git commit -m "feat: 차트 완성"',
+        simSteps: [
+          { cls: 't-cmd', text: '$ git status' },
+          { cls: 't-dim', text: '  modified: app.py, templates/index.html, static/style.css' },
+          { cls: 't-cmd', text: '$ git add -A && git commit -m "feat: 차트 완성"' },
+          { cls: 't-ok', text: '✅ [세이브 완료] 커밋 ID: a7f3c91 (언제든 이 시점으로 복구 가능!)' }
+        ]
+      },
+      {
+        id: 'deploy_pages',
+        tag: 'MISSION 08 · GitHub 배포',
+        title: '📤 GitHub Pages로 전 세계에 공개하기',
+        sub: 'push 한 번으로 내 웹사이트 오픈',
+        bad: '인터넷에 올려줘',
+        badWhy: '어느 폴더를 배포할지, 개인정보(내부 IP/비밀번호)가 섞여있는지 점검이 빠질 수 있습니다.',
+        good: 'docs/ 폴더에 개인정보나 내부 IP가 없는지 먼저 검사하고, 문제가 없으면 git add, commit, push까지 실행해서 GitHub Pages에 최신 버전을 반영해줘.',
+        goodWhy: '공개 저장소 보안 점검(Zero PII) + 배포(git push)를 한 번에 처리하는 프로페셔널한 습관입니다.',
+        formula: ['🔒 점검: 개인정보/내부IP 제로', '📂 대상: docs/ 폴더', '🚀 실행: add → commit → push'],
+        cmdPreview: 'git push origin main',
+        simSteps: [
+          { cls: 't-ai', text: '🔒 [보안 점검] docs/ 내 민감 정보·개인 비밀번호·내부망 IP 노출 0건 확인!' },
+          { cls: 't-cmd', text: '$ git add docs/ && git commit -m "docs: update guide page"' },
+          { cls: 't-cmd', text: '$ git push origin main' },
+          { cls: 't-ok', text: '🌍 푸시 완료! 약 30초~1분 뒤 GitHub Pages 주소에 자동 반영됩니다.' }
+        ]
+      }
+    ];
+
+    let curMissionIdx = 0;
+    let typingTimer = null;
+
+    function renderMissionList() {
+      document.getElementById('mission-list').innerHTML = MISSIONS.map((m, i) => `
+        <button type="button" class="mission-item ${i === curMissionIdx ? 'active' : ''}" onclick="selectMission(${i})">
+          <span class="m-tag">${m.tag}</span>
+          <span class="m-title">${m.title}</span>
+          <span class="m-sub">${m.sub}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectMission(idx) {
+      curMissionIdx = idx;
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      renderMissionList();
+
+      const m = MISSIONS[idx];
+      document.getElementById('m-bad-text').textContent = `"${m.bad}"`;
+      document.getElementById('m-bad-why').textContent = m.badWhy;
+      document.getElementById('m-good-text').textContent = `"${m.good}"`;
+      document.getElementById('m-good-why').textContent = m.goodWhy;
+
+      document.getElementById('m-formula-bar').innerHTML =
+        '<strong style="color:#c4b5fd; margin-right:4px;">🧩 프롬프트 4요소 공식:</strong>' +
+        m.formula.map(f => `<span class="f-chip">${f}</span>`).join('');
+
+      document.getElementById('term-win-title').textContent = `gemini-cli — ${m.cmdPreview}`;
+
+      // 초기 안내 표시
+      const screen = document.getElementById('term-screen');
+      screen.innerHTML = `
+        <div class="t-line t-dim"># [${m.tag}] 이미지 트레이닝 준비 완료!</div>
+        <div class="t-line t-ok">👉 상단 [✨ 타이핑 시연 보기]를 눌러 실제 CLI 동작을 눈으로 익히거나,</div>
+        <div class="t-line t-ok">   아래 입력창에 직접 명령어/프롬프트를 입력해보세요!</div>
+      `;
+    }
+
+    function copyCurrentPrompt() {
+      copyText(MISSIONS[curMissionIdx].good, '📋 황금 프롬프트가 복사되었습니다! CLI에 바로 붙여넣으세요.');
+    }
+
+    function appendTermLine(cls, text) {
+      const screen = document.getElementById('term-screen');
+      const div = document.createElement('div');
+      div.className = 't-line ' + cls;
+      div.textContent = text;
+      screen.appendChild(div);
+      screen.scrollTop = screen.scrollHeight;
+      return div;
+    }
+
+    function playTypingDemo() {
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      const m = MISSIONS[curMissionIdx];
+      const screen = document.getElementById('term-screen');
+      screen.innerHTML = '';
+
+      const promptLine = appendTermLine('t-cmd', '');
+      const fullStr = `gemini > ${m.good}`;
+      let pos = 0;
+
+      function typeNextChar() {
+        if (pos <= fullStr.length) {
+          promptLine.innerHTML = `<span class="t-prompt">gemini &gt; </span><span class="t-cmd">${escHtml(fullStr.slice(9, pos))}</span><span style="color:#f472b6;">▌</span>`;
+          screen.scrollTop = screen.scrollHeight;
+          pos += 2;
+          typingTimer = setTimeout(typeNextChar, 22);
+        } else {
+          promptLine.innerHTML = `<span class="t-prompt">gemini &gt; </span><span class="t-cmd">${escHtml(m.good)}</span>`;
+          let sIdx = 0;
+          function showNextStep() {
+            if (sIdx < m.simSteps.length) {
+              const st = m.simSteps[sIdx++];
+              appendTermLine(st.cls, st.text);
+              typingTimer = setTimeout(showNextStep, 480);
+            } else {
+              appendTermLine('t-dim', '────────────────────────────────────────');
+              appendTermLine('t-warn', '🎯 이미지 트레이닝 완료! 이제 아래 입력창에 직접 변형해서 쳐보세요.');
+            }
+          }
+          typingTimer = setTimeout(showNextStep, 300);
+        }
+      }
+      typeNextChar();
+    }
+
+    function clearTerminal() {
+      if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+      document.getElementById('term-screen').innerHTML = '<div class="t-line t-dim">🧹 터미널 화면이 정리되었습니다. 무엇이든 입력해보세요! (도움말: help)</div>';
+    }
+
+    function runQuickCli(text) {
+      const input = document.getElementById('term-user-input');
+      input.value = text;
+      executeUserCli(text);
+      input.value = '';
+    }
+
+    function handleUserCliInput(e) {
+      e.preventDefault();
+      const input = document.getElementById('term-user-input');
+      const val = input.value.trim();
+      if (!val) return;
+      executeUserCli(val);
+      input.value = '';
+    }
+
+    function executeUserCli(raw) {
+      const cmd = raw.toLowerCase();
+      appendTermLine('t-prompt', `gemini > ${raw}`);
+
+      if (cmd === 'help' || cmd === '도움말') {
+        appendTermLine('t-ai', '💡 테스트 가능한 명령어: ipconfig, ifconfig, netstat, ls, dir, git status, python app.py');
+        appendTermLine('t-ok', '💡 또는 자연어 프롬프트: "DB에 메모 추가해줘", "에러 해결해줘", "포트 변경해줘", "백업해줘" 등!');
+        return;
+      }
+
+      if (cmd.includes('ipconfig') || cmd.includes('ifconfig') || cmd.includes('hostname -i')) {
+        appendTermLine('t-cmd', 'Ethernet / Wi-Fi 어댑터 정보:');
+        appendTermLine('t-ok', '   IPv4 주소 . . . . . . . . . : 192.168.0.15  (👈 사내망 팀원에게 알려줄 주소!)');
+        appendTermLine('t-dim', '   서브넷 마스크 . . . . . . . : 255.255.255.0');
+        appendTermLine('t-ai', '🎓 코칭: 팀원이 접속할 때는 http://192.168.0.15:포트번호 형태로 알려주면 됩니다!');
+        return;
+      }
+
+      if (cmd.includes('netstat') || cmd.includes('lsof')) {
+        appendTermLine('t-cmd', '  TCP    0.0.0.0:5000     LISTENING     PID: 14820 (python.exe)');
+        appendTermLine('t-cmd', '  TCP    0.0.0.0:10211    LISTENING     PID: 15210 (python.exe)');
+        appendTermLine('t-ai', '🎓 코칭: 지금 5000번과 10211번 포트 문이 열려있네요! 충돌 시 해당 PID를 종료하면 해결됩니다.');
+        return;
+      }
+
+      if (cmd === 'ls' || cmd === 'dir' || cmd.startsWith('ls ')) {
+        appendTermLine('t-cmd', 'app.py   dashboard.db   GEMINI.md   README.md   backup/   static/   templates/   docs/');
+        appendTermLine('t-ai', '🎓 코칭: 현재 폴더 파일 목록을 한눈에 확인했습니다. 작업 전 위치 확인 습관 아주 좋아요!');
+        return;
+      }
+
+      if (cmd.includes('git status')) {
+        appendTermLine('t-ok', 'On branch main — Your branch is up to date with "origin/main".');
+        appendTermLine('t-warn', 'modified:   docs/index.html   (커밋 대기 중)');
+        appendTermLine('t-ai', '🎓 코칭: 이제 git add -A && git commit -m "설명" && git push 로 배포할 수 있어요!');
+        return;
+      }
+
+      if (cmd.includes('python') && cmd.includes('app.py')) {
+        appendTermLine('t-ok', ' * Serving Flask app "app"');
+        appendTermLine('t-ok', ' * Running on http://127.0.0.1:5000');
+        appendTermLine('t-ai', '🎓 코칭: 서버 실행 성공! Ctrl+C를 누르면 서버가 안전하게 종료됩니다.');
+        return;
+      }
+
+      // 자연어 바이브코딩 프롬프트 지능형 코칭 평가!
+      const hasTarget = /(화면|버튼|db|테이블|컬럼|api|포트|port|ip|차트|엑셀|백업|파일|css|모바일|에러|로그|깃|github|할일|방명록)/i.test(raw);
+      const hasAction = /(추가|수정|고쳐|만들|연결|변경|해결|백업|배포|보여|설명|분석|삭제|조회|정리|열어)/i.test(raw);
+      const hasSafety = /(백업|보존|유지|안\s?지우|기존|반응형|포트|테스트|확인|원인)/i.test(raw);
+      const score = (hasTarget ? 1 : 0) + (hasAction ? 1 : 0) + (hasSafety ? 1 : 0);
+
+      appendTermLine('t-ai', '🤖 [Gemini CLI 가상 응답] 요청하신 작업을 분석했습니다!');
+      if (raw.includes('에러') || raw.includes('오류') || raw.includes('안 돼') || raw.includes('in use')) {
+        appendTermLine('t-cmd', '  ├─ 1) 에러 로그 원인 분석 & 포트/코드 충돌 점검');
+        appendTermLine('t-cmd', '  └─ 2) 수정 코드 적용 후 서버 재시작 & 200 OK 검증 완료!');
+      } else if (raw.includes('DB') || raw.includes('db') || raw.includes('컬럼') || raw.includes('테이블')) {
+        appendTermLine('t-cmd', '  ├─ 1) backup/ 폴더에 dashboard.db 자동 스냅샷 저장');
+        appendTermLine('t-cmd', '  ├─ 2) 기존 데이터 무손실 ALTER TABLE 마이그레이션 실행');
+        appendTermLine('t-cmd', '  └─ 3) Flask API 및 프론트 화면 연동 완료!');
+      } else {
+        appendTermLine('t-cmd', '  ├─ 1) 관련 파일(app.py / templates / static) 구조 파악');
+        appendTermLine('t-cmd', '  └─ 2) 요청하신 기능 구현 및 브라우저 동작 검증 완료!');
+      }
+
+      if (score === 3) {
+        appendTermLine('t-ok', '🏆 [프롬프트 코칭 3/3 완벽!] 대상 · 동작 · 안전조건이 모두 들어가서 실제 CLI에서도 1방에 성공할 지시입니다!');
+      } else if (score === 2) {
+        appendTermLine('t-warn', '👍 [프롬프트 코칭 2/3 좋음!] 아주 잘 쓰셨어요! 여기에 "기존 데이터 유지 / 백업 먼저" 같은 안전조건 한 줄만 더하면 완벽합니다.');
+      } else {
+        appendTermLine('t-warn', '💡 [프롬프트 코칭 1/3 팁] 조금 더 구체적으로! "[어디에(DB/화면/포트)] + [무엇을] + [기존 기능 유지]"를 붙이면 AI 정확도가 3배 올라갑니다.');
+      }
+    }
+
+    /* OS별 생존 명령어 치트시트 */
+    const CHEATS = {
+      win: [
+        { title: '📂 프로젝트 폴더로 이동', cmd: 'cd C:\\my-dashboard', desc: 'CLI를 열자마자 내 프로젝트 폴더 안으로 들어가는 첫 번째 명령어' },
+        { title: '🤖 Gemini CLI 시작', cmd: 'gemini', desc: 'AI 에이전트 대화창을 켭니다. 이 다음부터는 100% 한국어로 지시!' },
+        { title: '🌐 내 사내 IP 주소 확인', cmd: 'ipconfig', desc: 'IPv4 주소(예: 192.168.0.15)를 확인해 팀원에게 공유할 때' },
+        { title: '🚪 5000번 포트 누가 쓰는지 확인', cmd: 'netstat -ano | findstr 5000', desc: '포트 충돌(Address already in use) 났을 때 점유 프로세스(PID) 찾기' },
+        { title: '▶️ 파이썬 웹서버 실행', cmd: 'python app.py', desc: '내 PC에 API 서버를 켭니다. 종료할 때는 키보드 Ctrl + C' },
+        { title: '📤 GitHub 변경사항 확인', cmd: 'git status', desc: '내가 수정한 파일 목록과 커밋 대기 상태를 안전하게 확인' }
+      ],
+      mac: [
+        { title: '📂 프로젝트 폴더로 이동', cmd: 'cd ~/my-dashboard', desc: '터미널에서 내 프로젝트 작업 폴더로 이동' },
+        { title: '🤖 Gemini CLI 시작', cmd: 'gemini', desc: 'AI 에이전트 대화창 실행! 이후 자연어로 모든 작업 지시' },
+        { title: '🌐 내 사내 IP 주소 확인', cmd: 'hostname -I', desc: '내 PC의 현재 IPv4 주소 확인 (Mac은 ipconfig getifaddr en0)' },
+        { title: '🚪 5000번 포트 점유 확인', cmd: 'lsof -i :5000', desc: '5000번 포트를 사용 중인 앱과 PID를 1초 만에 조회' },
+        { title: '▶️ 파이썬 웹서버 실행', cmd: 'python3 app.py', desc: 'Flask 서버 실행 (종료는 Ctrl + C)' },
+        { title: '📤 GitHub 변경사항 확인', cmd: 'git status', desc: '수정된 파일 목록 확인 후 add → commit → push 진행' }
+      ]
+    };
+
+    function setOsCheat(os) {
+      document.getElementById('os-btn-win').classList.toggle('active', os === 'win');
+      document.getElementById('os-btn-mac').classList.toggle('active', os === 'mac');
+      document.getElementById('cheat-grid').innerHTML = CHEATS[os].map(c => `
+        <div class="cheat-card">
+          <div style="font-size:13.5px; font-weight:800; color:#fff;">${c.title}</div>
+          <div class="cheat-cmd-row">
+            <span class="cheat-cmd mono">${escHtml(c.cmd)}</span>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="term-mini-btn" onclick="copyText('${c.cmd.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', '📋 명령어 복사 완료!')">복사</button>
+              <button type="button" class="term-mini-btn play" onclick="runQuickCli('${c.cmd.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'); document.getElementById('term-screen').scrollIntoView({behavior:'smooth', block:'center'});">▶ 실행</button>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${c.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================================================
+       SECTION 5: 1분 개념 정복 미니 퀴즈
+       ============================================================ */
+    const QUIZZES = [
+      {
+        q: 'Q1. 옆자리 팀원에게 내 대시보드 주소를 알려줬는데 안 열린대요! 내가 "http://127.0.0.1:5000"을 알려줬다면 무엇이 잘못되었을까요?',
+        opts: [
+          '127.0.0.1은 각자 "자기 자신 PC"를 뜻하므로, 내 사내 IP(예: 192.168.0.15)와 0.0.0.0 바인딩을 써야 한다.',
+          '포트 번호 5000번은 원래 팀원 접속이 불가능하다.',
+          '크롬 브라우저 대신 엣지를 써야 열린다.'
+        ],
+        ans: 0,
+        exp: '정답! 127.0.0.1(localhost)은 팀원이 누르면 "팀원 본인 컴퓨터"를 찾게 됩니다. 서버를 0.0.0.0으로 열고 내 사내 IP를 알려줘야 합니다!'
+      },
+      {
+        q: 'Q2. 터미널에 "OSError: Address already in use (Port 5000)" 빨간 에러가 떴습니다. 무슨 뜻일까요?',
+        opts: [
+          '인터넷 와이파이가 끊겼다는 뜻이다.',
+          '이미 5000번 호실(Port)에 다른 앱이나 아까 켜둔 서버가 살고 있어서 충돌했다는 뜻이다.',
+          'SQLite DB 파일이 손상되었다는 뜻이다.'
+        ],
+        ans: 1,
+        exp: '정답! 한 호실(Port)에는 하나의 앱만 들어갈 수 있습니다. 기존 5000번 앱을 끄거나 포트 번호를 5001번 등으로 바꾸면 즉시 해결됩니다.'
+      },
+      {
+        q: 'Q3. 화면에서 [할 일 추가] 버튼을 눌렀을 때 브라우저가 API 서버로 보내는 표준 HTTP 메서드는 무엇일까요?',
+        opts: [
+          'GET (읽기/조회)',
+          'POST (새 데이터 생성/등록)',
+          'DELETE (삭제)'
+        ],
+        ans: 1,
+        exp: '정답! 조회는 GET, 새 데이터 등록은 POST, 일부 수정은 PATCH, 삭제는 DELETE! 이 4가지만 알면 REST API의 90%가 끝납니다.'
+      },
+      {
+        q: 'Q4. Gemini CLI에서 기존 DB에 새 컬럼을 추가하고 싶을 때 가장 안전하고 프로페셔널한 지시 방법은?',
+        opts: [
+          '"DB 파일 지우고 새로 만들어줘"',
+          '"알아서 고쳐줘"',
+          '"먼저 dashboard.db를 backup 폴더에 백업하고, 기존 데이터를 보존하면서 새 컬럼을 추가한 뒤 API와 화면도 연결해줘"'
+        ],
+        ans: 2,
+        exp: '정답! [백업 먼저 + 기존 데이터 보존 + DB/API/UI 동시 연결] 3박자를 챙겨서 말하면 초보자도 절대 데이터를 잃어버리지 않습니다!'
+      }
+    ];
+
+    const quizAnswered = {};
+
+    function renderQuizzes() {
+      document.getElementById('quiz-grid').innerHTML = QUIZZES.map((qz, qi) => `
+        <div class="quiz-card" id="quiz-card-${qi}">
+          <div class="quiz-q">${qz.q}</div>
+          <div class="quiz-opts">
+            ${qz.opts.map((opt, oi) => `
+              <button type="button" class="quiz-opt" id="qopt-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})">
+                ${oi + 1}) ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="quiz-fb" id="qfb-${qi}"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qi, oi) {
+      const qz = QUIZZES[qi];
+      const isRight = oi === qz.ans;
+      quizAnswered[qi] = isRight;
+
+      qz.opts.forEach((_, idx) => {
+        const btn = document.getElementById(`qopt-${qi}-${idx}`);
+        btn.classList.remove('correct', 'wrong');
+        if (idx === qz.ans) btn.classList.add('correct');
+        else if (idx === oi) btn.classList.add('wrong');
+      });
+
+      const fb = document.getElementById(`qfb-${qi}`);
+      fb.classList.add('show');
+      fb.innerHTML = (isRight ? '<strong style="color:#6ee7b7;">🎉 정답입니다!</strong> ' : '<strong style="color:#fda4af;">💡 아쉬워요!</strong> ') + qz.exp;
+
+      const score = Object.values(quizAnswered).filter(Boolean).length;
+      document.getElementById('quiz-score-badge').textContent = `점수: ${score} / ${QUIZZES.length}`;
+      if (score === QUIZZES.length) {
+        showToast('🏆 만점 달성! 이제 IP·Port·API·DB와 CLI 감각이 완벽합니다!');
+      }
+    }
+
+    /* ============================================================
+       Blueprint Hub 2026 실시간 테마 엔진 (index.html과 동기화)
+       ============================================================ */
+    const BH_THEMES = {
+      'cyber-violet':    { mode: 'dark',  bg: '#07080d', accent: '#8b5cf6', accentRgb: '139, 92, 246', sub: '#d946ef', subRgb: '217, 70, 239' },
+      'artlist-cinema':  { mode: 'dark',  bg: '#09090b', accent: '#ffea00', accentRgb: '255, 234, 0',  sub: '#f59e0b', subRgb: '245, 158, 11' },
+      'linear-obsidian': { mode: 'dark',  bg: '#06070c', accent: '#6366f1', accentRgb: '99, 102, 241', sub: '#22d3ee', subRgb: '34, 211, 238' },
+      'quantum-lime':    { mode: 'dark',  bg: '#070907', accent: '#d4ff00', accentRgb: '212, 255, 0',  sub: '#10b981', subRgb: '16, 185, 129' },
+      'neon-emerald':    { mode: 'dark',  bg: '#050d09', accent: '#10b981', accentRgb: '16, 185, 129', sub: '#06b6d4', subRgb: '6, 182, 212'  },
+      'apple-porcelain': { mode: 'light', bg: '#f5f5f7', accent: '#0071e3', accentRgb: '0, 113, 227',  sub: '#5e5ce6', subRgb: '94, 92, 230'  }
+    };
+
+    function applyBlueprintTheme(id) {
+      const t = BH_THEMES[id] || BH_THEMES['cyber-violet'];
+      const html = document.documentElement;
+      const root = html.style;
+      html.classList.toggle('theme-light', t.mode === 'light');
+      root.setProperty('--bg', t.bg);
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--accent-rgb', t.accentRgb);
+      root.setProperty('--accent-sub', t.sub);
+      root.setProperty('--accent-sub-rgb', t.subRgb);
+      document.querySelectorAll('[data-bh-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bhTheme === id);
+      });
+      try { localStorage.setItem('bh_docs_theme', id); } catch (_) {}
+    }
+
+    /* ============================================================
+       초기화 실행
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = (function() { try { return localStorage.getItem('bh_docs_theme'); } catch (_) { return null; } })();
+      applyBlueprintTheme(savedTheme || 'cyber-violet');
+      selectConcept('browser');
+      renderUrlBar();
+      renderSequence();
+      renderPorts();
+      renderLabDb();
+      selectMission(0);
+      setOsCheat('win');
+      renderQuizzes();
+    });
+  </script>
+</body>
+</html>

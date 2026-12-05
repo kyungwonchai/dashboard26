@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>정적 웹페이지 ↔ 로컬 PC 실시간 API 연동 완벽 방법론</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #07080d;
+      --surface: rgba(18, 22, 38, 0.86);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --code-bg: #0b0e17;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(139, 92, 246, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(6, 182, 212, 0.15), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.09), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 8, 13, 0.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 16px 0;
+    }
+
+    .top-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+    }
+
+    .nav-brand {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .nav-brand span.tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.22);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 9px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 16px calc(64px + env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(22, 27, 48, 0.92), rgba(11, 14, 24, 0.95));
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      border-radius: 26px;
+      padding: 32px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      margin-bottom: 28px;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px 0;
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+    }
+
+    .grad {
+      background: linear-gradient(90deg, #a78bfa, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.lead {
+      margin: 0 0 22px 0;
+      color: #cbd5e1;
+      font-size: 15.5px;
+      max-width: 840px;
+    }
+
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .hero-pill {
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    section.block { margin-bottom: 36px; scroll-margin-top: 76px; }
+    .sec-head { margin-bottom: 16px; }
+
+    .sec-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sec-title { margin: 0 0 6px 0; font-size: 23px; font-weight: 850; letter-spacing: -0.025em; }
+    .sec-desc { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+    .compare-box {
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .compare-box.static { border-color: rgba(245, 158, 11, 0.35); }
+    .compare-box.dynamic { border-color: rgba(16, 185, 129, 0.4); }
+
+    .compare-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .compare-box.static .compare-tag { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .compare-box.dynamic .compare-tag { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .compare-box h3 { margin: 0 0 8px 0; font-size: 18px; }
+    .compare-box ul { margin: 10px 0 0 0; padding-left: 18px; color: #cbd5e1; font-size: 14px; }
+    .compare-box li { margin-bottom: 6px; }
+
+    /* 시뮬레이터 */
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sim-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: rgba(139, 92, 246, 0.25); border-color: rgba(139, 92, 246, 0.5); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--cyan)); border: none; }
+
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pipe-node {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .pipe-node:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-2px); }
+    .pipe-node.active {
+      background: linear-gradient(160deg, rgba(139, 92, 246, 0.26), rgba(6, 182, 212, 0.22));
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+      transform: translateY(-3px);
+    }
+    .pipe-node.passed { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+
+    .pipe-step { font-size: 10px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
+    .pipe-icon { font-size: 24px; margin-bottom: 6px; line-height: 1; }
+    .pipe-name { font-size: 12px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .pipe-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+
+    .sim-detail {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+      background: rgba(7, 8, 13, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .sim-explain h4 { margin: 0 0 8px 0; font-size: 16.5px; color: #fff; }
+    .sim-explain p { margin: 0 0 10px 0; font-size: 13.8px; color: #cbd5e1; }
+    .sim-point {
+      font-size: 12.8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.12);
+      border-left: 3px solid var(--purple);
+      color: #e2e8f0;
+    }
+
+    .packet-box {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .packet-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .concept-head { display: flex; align-items: center; gap: 10px; }
+    .concept-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+    .concept-card h3 { margin: 0; font-size: 16.5px; font-weight: 800; }
+    .concept-card p { margin: 0; font-size: 13.8px; color: #cbd5e1; }
+
+    .analogy {
+      margin-top: auto;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 12.8px;
+      color: #a7f3d0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 600px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; }
+    th { background: rgba(255, 255, 255, 0.04); color: #e2e8f0; font-weight: 800; font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+
+    .method {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .m-get { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .m-post { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .m-patch { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .m-del { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .m-opt { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.2px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #7dd3fc;
+    }
+
+    .code-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .code-tab {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .code-tab.active { background: rgba(139, 92, 246, 0.25); color: #fff; border-color: rgba(139, 92, 246, 0.55); }
+    .code-pane { display: none; }
+    .code-pane.active { display: block; }
+
+    pre.code-block {
+      margin: 0;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .c-cmt { color: #64748b; }
+    .c-kw { color: #c084fc; font-weight: 600; }
+    .c-str { color: #34d399; }
+    .c-fn { color: #38bdf8; }
+
+    .callout {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fef3c7;
+      font-size: 13.8px;
+      margin-top: 14px;
+    }
+    .callout strong { color: #fcd34d; }
+
+    .usecase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .usecase-item {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .usecase-item .u-ico { font-size: 24px; margin-bottom: 8px; }
+    .usecase-item h4 { margin: 0 0 6px 0; font-size: 14.5px; }
+    .usecase-item p { margin: 0; font-size: 12.8px; color: var(--muted); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 960px) {
+      .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sim-detail { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .usecase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .hero { padding: 22px 18px; border-radius: 20px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .usecase-grid { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      .nav-brand span.tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="nav-brand">
+        ⚡ API 실시간 연동 방법론 <span class="tag">범용 아키텍처 가이드</span>
+      </div>
+      <div class="nav-links">
+        <a href="#sec-why">1. 핵심 구조</a>
+        <a href="#sec-sim">2. 7단계 시뮬레이터</a>
+        <a href="#sec-core">3. 6대 핵심 기술</a>
+        <a href="#sec-code">4. 표준 코드 패턴</a>
+        <a href="#sec-security">5. 보안 설계</a>
+        <a href="#sec-sync">6. 실시간 방식 비교</a>
+        <a href="#sec-debug">7. 에러 해결 사전</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-kicker">🌐 Static Frontend (GitHub Pages) ↔ 🏠 Backend API Server (Local / Cloud)</div>
+      <h1>정적 웹페이지를 내 PC·서버 DB와<br><span class="grad">실시간 API로 연동하는 완벽한 방법론</span></h1>
+      <p class="lead">
+        방명록, 실시간 대시보드, 설문·투표함, 원격 작업 트리거까지 —
+        <strong>무료 정적 웹페이지(GitHub Pages)</strong>를 예쁜 프론트엔드로 띄우고,
+        <strong>내 PC의 백엔드 서버(Python/Node)와 SQLite DB</strong>를 REST API로 연결해 실시간으로 데이터를 주고받는 표준 아키텍처를 단계별로 완벽하게 정리했습니다.
+      </p>
+      <div class="hero-pills">
+        <span class="hero-pill">📄 정적 프론트: <code class="inline">my-user.github.io/my-site</code></span>
+        <span class="hero-pill">🛡️ HTTPS 관문: <code class="inline">DDNS + Nginx + SSL</code></span>
+        <span class="hero-pill">⚙️ API 서버: <code class="inline">Flask / FastAPI (:8080)</code></span>
+        <span class="hero-pill">🗄️ 데이터 저장: <code class="inline">SQLite / DB + 전용 관제앱</code></span>
+      </div>
+    </header>
+
+    <!-- 1. 왜 API가 필요한가 -->
+    <section id="sec-why" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 01 · ARCHITECTURE CONCEPT</span>
+        <h2 class="sec-title">1. 정적 웹페이지 + API 분리 아키텍처 (JAMstack 원리)</h2>
+        <p class="sec-desc">화면(프론트엔드)과 두뇌·장부(백엔드 API + DB)를 분리하면, 무료 정적 호스팅으로도 완벽한 실시간 웹앱을 만들 수 있습니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="compare-box static">
+          <span class="compare-tag">📄 정적 호스팅 단독 (GitHub Pages)</span>
+          <h3>인쇄된 "종이 메뉴판"</h3>
+          <p style="font-size:13.8px; color:#cbd5e1; margin:0;">
+            HTML, CSS, JS 파일을 방문자 브라우저에 그대로 내려주는 역할만 수행합니다.
+          </p>
+          <ul>
+            <li><strong>장점:</strong> 호스팅 비용 0원, 전 세계 초고속 배포, 트래픽 부담 없음.</li>
+            <li><strong>한계:</strong> 서버 코드(Python/DB)를 실행할 수 없어 데이터 저장·조회 불가.</li>
+            <li><strong>결론:</strong> 혼자 두면 매번 똑같은 내용만 보이는 읽기 전용 페이지.</li>
+          </ul>
+        </div>
+
+        <div class="compare-box dynamic">
+          <span class="compare-tag">⚡ API 실시간 연동 (정적 UI + 로컬/백엔드 API)</span>
+          <h3>"메뉴판에 붙은 실시간 호출벨(API)"</h3>
+          <p style="font-size:13.8px; color:#cbd5e1; margin:0;">
+            방문자 브라우저에서 실행되는 <strong>JavaScript(<code class="inline">fetch</code>)</strong>가 백엔드 API 서버로 직접 통신합니다.
+          </p>
+          <ul>
+            <li><strong>화면(UI):</strong> GitHub Pages가 빠르고 예쁜 껍데기를 먼저 띄움.</li>
+            <li><strong>데이터(DB):</strong> JS가 백엔드(<code class="inline">https://my-server.duckdns.org/my-api/...</code>)와 JSON으로 실시간 송수신.</li>
+            <li><strong>핵심 비밀:</strong> GitHub 서버가 내 PC에 접속하는 게 아니라, <strong>방문자 브라우저가 직접 API 서버를 호출</strong>하는 구조!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;" class="usecase-grid">
+        <div class="usecase-item">
+          <div class="u-ico">✨</div>
+          <h4>실시간 방명록 / Q&A</h4>
+          <p>정적 페이지에서 글 작성 → 내 DB 저장 → 전용 관제앱에서 즉시 확인</p>
+        </div>
+        <div class="usecase-item">
+          <div class="u-ico">📊</div>
+          <h4>라이브 대시보드</h4>
+          <p>내 DB의 실적·업무 현황·차트를 외부 웹페이지에 실시간 시각화</p>
+        </div>
+        <div class="usecase-item">
+          <div class="u-ico">🗳️</div>
+          <h4>투표 / 설문 수집기</h4>
+          <p>외부 참여자 응답을 로컬 SQLite·엑셀로 실시간 취합</p>
+        </div>
+        <div class="usecase-item">
+          <div class="u-ico">🤖</div>
+          <h4>원격 자동화 트리거</h4>
+          <p>웹 버튼 클릭 → 내 PC 스크립트·AI 작업 실행 및 상태 조회</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 인터랙티브 7단계 시뮬레이터 -->
+    <section id="sec-sim" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 02 · INTERACTIVE FLOW SIMULATOR</span>
+        <h2 class="sec-title">2. 데이터 1건이 웹에서 내 PC DB까지 날아가는 7단계 흐름</h2>
+        <p class="sec-desc">각 단계를 클릭하거나 <strong>[▶ 전체 흐름 자동 재생]</strong>을 눌러 요청·응답 패킷이 어떻게 오가는지 직접 확인하세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="sim-controls">
+          <div class="sim-btn-group">
+            <button type="button" class="btn btn-primary" id="btn-auto-play" onclick="toggleAutoPlay()">▶ 전체 흐름 자동 재생</button>
+            <button type="button" class="btn" onclick="stepMove(-1)">◀ 이전 단계</button>
+            <button type="button" class="btn" onclick="stepMove(1)">다음 단계 ▶</button>
+          </div>
+          <span id="sim-step-indicator" style="font-size:13px; font-weight:800; color:#38bdf8;">STEP 1 / 7</span>
+        </div>
+
+        <div class="pipeline-track" id="pipeline-track">
+          <div class="pipe-node active" data-step="0" onclick="selectStep(0)">
+            <div class="pipe-step">STEP 1</div>
+            <div class="pipe-icon">🖱️</div>
+            <div class="pipe-name">사용자 액션</div>
+            <div class="pipe-sub">정적 페이지 UI</div>
+          </div>
+          <div class="pipe-node" data-step="1" onclick="selectStep(1)">
+            <div class="pipe-step">STEP 2</div>
+            <div class="pipe-icon">📦</div>
+            <div class="pipe-name">fetch() 요청</div>
+            <div class="pipe-sub">JSON + HTTPS</div>
+          </div>
+          <div class="pipe-node" data-step="2" onclick="selectStep(2)">
+            <div class="pipe-step">STEP 3</div>
+            <div class="pipe-icon">🧭</div>
+            <div class="pipe-name">DDNS 주소 변환</div>
+            <div class="pipe-sub">도메인 → 서버 IP</div>
+          </div>
+          <div class="pipe-node" data-step="3" onclick="selectStep(3)">
+            <div class="pipe-step">STEP 4</div>
+            <div class="pipe-icon">🛡️</div>
+            <div class="pipe-name">보안 관문 검증</div>
+            <div class="pipe-sub">SSL & 인증 게이트</div>
+          </div>
+          <div class="pipe-node" data-step="4" onclick="selectStep(4)">
+            <div class="pipe-step">STEP 5</div>
+            <div class="pipe-icon">🔀</div>
+            <div class="pipe-name">리버스 프록시</div>
+            <div class="pipe-sub">443 → 내부 포트</div>
+          </div>
+          <div class="pipe-node" data-step="5" onclick="selectStep(5)">
+            <div class="pipe-step">STEP 6</div>
+            <div class="pipe-icon">🗄️</div>
+            <div class="pipe-name">API & DB 저장</div>
+            <div class="pipe-sub">CORS + SQLite</div>
+          </div>
+          <div class="pipe-node" data-step="6" onclick="selectStep(6)">
+            <div class="pipe-step">STEP 7</div>
+            <div class="pipe-icon">📡</div>
+            <div class="pipe-name">전용 앱 동기화</div>
+            <div class="pipe-sub">실시간 폴링/알림</div>
+          </div>
+        </div>
+
+        <div class="sim-detail">
+          <div class="sim-explain">
+            <h4 id="sim-title">1단계: 브라우저에서 입력 & 이벤트 발생</h4>
+            <p id="sim-desc"></p>
+            <div class="sim-point" id="sim-point"></div>
+          </div>
+          <div>
+            <div class="packet-label" id="sim-packet-label">오가는 데이터 / 설정 예시</div>
+            <div class="packet-box" id="sim-packet"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 핵심 원리 6선 -->
+    <section id="sec-core" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 03 · 6 CORE BUILDING BLOCKS</span>
+        <h2 class="sec-title">3. 어떤 기능이든 통하는 API 연동 6대 핵심 원리</h2>
+        <p class="sec-desc">방명록이든 대시보드든 설문이든, 아래 6가지 구성 요소만 조합하면 모든 실시간 연동이 완성됩니다.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">🔌</div>
+            <h3>① REST API & HTTP 메서드</h3>
+          </div>
+          <p>
+            URL(주소)은 <strong>대상 자원</strong>(<code class="inline">/api/items</code>)을 가리키고,
+            HTTP 메서드는 <strong>행동</strong>(조회·생성·수정·삭제)을 표현하는 전 세계 표준 약속입니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 주소는 "식당 주방", 메서드는 "메뉴 보여줘(GET) / 주문(POST) / 변경(PATCH) / 취소(DELETE)"</div>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">📦</div>
+            <h3>② JSON 직렬화 (공용 포맷)</h3>
+          </div>
+          <p>
+            브라우저는 <strong>JavaScript</strong>, 서버는 <strong>Python/Node/Go</strong> 등 언어가 서로 다릅니다.
+            그래서 텍스트 기반 표준 규격 <code class="inline">{"name":"홍길동","msg":"안녕"}</code>(JSON)으로 포장해 주고받습니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 서로 다른 언어를 쓰는 두 나라가 표준 규격 "거래 송장(JSON)"으로 소통하는 원리</div>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">🛂</div>
+            <h3>③ CORS (교차 출처 통행증)</h3>
+          </div>
+          <p>
+            브라우저는 보안상 <strong>A 도메인</strong>에서 <strong>B 도메인</strong>으로 몰래 데이터를 보내는 걸 기본 차단합니다.
+            API 서버가 응답 헤더에 <code class="inline">Access-Control-Allow-Origin</code> 통행증을 찍어줘야 통신이 허용됩니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 다른 나라(도메인)로 택배 보낼 때 세관(브라우저)이 확인하는 "수신자 공식 동의서"</div>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">🔀</div>
+            <h3>④ DDNS + 리버스 프록시 (Nginx)</h3>
+          </div>
+          <p>
+            집·사무실의 유동 IP에 고정 도메인(DDNS)을 연결하고,
+            Nginx가 <strong>HTTPS 443 문 하나</strong>로 들어온 요청을 경로(<code class="inline">/my-api/</code>)에 따라 내부 포트(<code class="inline">:8080</code>)로 분배합니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 빌딩 1층 안내 데스크(Nginx)가 방문 목적을 보고 각 부서(내부 포트)로 정확히 안내</div>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">🔐</div>
+            <h3>⑤ HTTPS 암호화 & 접근 제어</h3>
+          </div>
+          <p>
+            GitHub Pages는 HTTPS이므로 API도 반드시 <strong>HTTPS(SSL)</strong>여야 합니다(Mixed Content 방지).
+            여기에 API 키, JWT 토큰, 또는 <strong>클라이언트 인증서(mTLS)</strong>를 붙여 인가된 요청만 허용합니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 잠긴 현금수송차(HTTPS) + 출입증(토큰/mTLS)을 통과해야만 열리는 금고 문</div>
+        </article>
+
+        <article class="concept-card">
+          <div class="concept-head">
+            <div class="concept-ico">🗄️</div>
+            <h3>⑥ 단일 진실 공급원 (공용 DB)</h3>
+          </div>
+          <p>
+            외부 웹페이지(입력 창구)와 내 전용 관제 앱(관리 창구)은 서로 직접 연결되지 않고,
+            둘 다 <strong>하나의 데이터베이스(SQLite/PostgreSQL)</strong>를 바라봄으로써 자연스럽게 실시간 동기화됩니다.
+          </p>
+          <div class="analogy">💡 <strong>비유:</strong> 프론트 창구와 관리자 창구가 뒤쪽의 똑같은 "공용 장부 1권"을 함께 읽고 쓰는 구조</div>
+        </article>
+      </div>
+
+      <div style="margin-top:20px;">
+        <h3 style="margin:0 0 10px 0; font-size:16px;">📋 표준 CRUD REST API 설계 패턴 (어떤 앱이든 동일!)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>메서드</th>
+                <th>표준 엔드포인트 패턴</th>
+                <th>역할 (CRUD)</th>
+                <th>예시 응답 코드</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method m-get">GET</span></td>
+                <td><code class="inline">/my-api/api/items</code></td>
+                <td><strong>Read:</strong> 최신 데이터 목록 및 요약 통계 조회</td>
+                <td><code class="inline">200 OK</code></td>
+              </tr>
+              <tr>
+                <td><span class="method m-post">POST</span></td>
+                <td><code class="inline">/my-api/api/items</code></td>
+                <td><strong>Create:</strong> 새 데이터 1건을 DB에 추가 저장</td>
+                <td><code class="inline">201 Created</code></td>
+              </tr>
+              <tr>
+                <td><span class="method m-patch">PATCH</span></td>
+                <td><code class="inline">/my-api/api/items/{id}</code></td>
+                <td><strong>Update:</strong> 특정 항목의 상태(예: 확인 완료) 부분 수정</td>
+                <td><code class="inline">200 OK</code></td>
+              </tr>
+              <tr>
+                <td><span class="method m-del">DELETE</span></td>
+                <td><code class="inline">/my-api/api/items/{id}</code></td>
+                <td><strong>Delete:</strong> 특정 항목을 DB에서 삭제</td>
+                <td><code class="inline">200 OK</code></td>
+              </tr>
+              <tr>
+                <td><span class="method m-opt">OPTIONS</span></td>
+                <td><code class="inline">/my-api/api/items</code></td>
+                <td><strong>Preflight:</strong> 브라우저가 교차 도메인 POST 전 자동 발송하는 사전 허가 질의</td>
+                <td><code class="inline">204 No Content</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 표준 코드 패턴 -->
+    <section id="sec-code" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 04 · REUSABLE CODE BLUEPRINT</span>
+        <h2 class="sec-title">4. 그대로 복사해 응용하는 4단계 표준 코드 패턴</h2>
+        <p class="sec-desc">프론트엔드 → Nginx → 백엔드 Flask → 전용 관제 앱까지, 실무에서 그대로 쓰이는 최소 핵심 골격입니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="code-tabs">
+          <button type="button" class="code-tab active" onclick="showCodeTab('c-front', this)">① 정적 페이지 (fetch 호출)</button>
+          <button type="button" class="code-tab" onclick="showCodeTab('c-nginx', this)">② Nginx 리버스 프록시</button>
+          <button type="button" class="code-tab" onclick="showCodeTab('c-flask', this)">③ 백엔드 (Flask + CORS + SQLite)</button>
+          <button type="button" class="code-tab" onclick="showCodeTab('c-watch', this)">④ 전용 관제 앱 (실시간 감지)</button>
+        </div>
+
+        <div id="c-front" class="code-pane active">
+<pre class="code-block"><span class="c-cmt">// 정적 웹페이지(GitHub Pages)에서 백엔드 API로 데이터를 보내는 표준 JS</span>
+<span class="c-kw">const</span> API_URL = <span class="c-str">'https://my-server.duckdns.org/my-api/api/items'</span>;
+
+<span class="c-kw">async function</span> <span class="c-fn">sendData</span>(userInput) {
+  <span class="c-kw">const</span> res = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(API_URL, {
+    method: <span class="c-str">'POST'</span>,
+    headers: {
+      <span class="c-str">'Content-Type'</span>: <span class="c-str">'application/json'</span> <span class="c-cmt">// JSON 형식으로 보낸다고 선언</span>
+    },
+    credentials: <span class="c-str">'include'</span>,              <span class="c-cmt">// 쿠키·클라이언트 인증서 사용 시 필수</span>
+    body: JSON.<span class="c-fn">stringify</span>({
+      author: userInput.name,
+      content: userInput.text,
+      source: <span class="c-str">'static-web'</span>
+    })
+  });
+
+  <span class="c-kw">if</span> (!res.ok) <span class="c-kw">throw new</span> Error(<span class="c-str">'서버 오류: '</span> + res.status);
+  <span class="c-kw">const</span> saved = <span class="c-kw">await</span> res.<span class="c-fn">json</span>();
+  console.<span class="c-fn">log</span>(<span class="c-str">'저장 완료 ID:'</span>, saved.id);
+}</pre>
+        </div>
+
+        <div id="c-nginx" class="code-pane">
+<pre class="code-block"><span class="c-cmt"># Nginx 리버스 프록시 예시 — 외부 HTTPS(443)를 내부 앱(:8080)으로 연결</span>
+server {
+    listen 443 ssl;
+    server_name my-server.duckdns.org;
+
+    <span class="c-cmt"># Let's Encrypt 무료 SSL 인증서</span>
+    ssl_certificate     /etc/letsencrypt/live/my-server.duckdns.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/my-server.duckdns.org/privkey.pem;
+
+    location /my-api/ {
+        <span class="c-cmt"># 선택 보안: mTLS 클라이언트 인증서 검증(비공개 전용일 때)</span>
+        <span class="c-cmt"># if ($ssl_client_verify != SUCCESS) { return 403; }</span>
+
+        proxy_pass http://127.0.0.1:8080/my-api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</pre>
+        </div>
+
+        <div id="c-flask" class="code-pane">
+<pre class="code-block"><span class="c-cmt"># Python Flask 백엔드 — CORS 허용 + 이중 라우팅 + SQLite 저장</span>
+<span class="c-kw">from</span> flask <span class="c-kw">import</span> Flask, request, jsonify
+<span class="c-kw">import</span> sqlite3
+
+app = Flask(__name__)
+
+@app.after_request
+<span class="c-kw">def</span> <span class="c-fn">add_cors</span>(response):
+    origin = request.headers.get(<span class="c-str">'Origin'</span>)
+    <span class="c-cmt"># credentials: 'include'를 쓸 때는 '*' 대신 허용할 정확한 Origin 반환</span>
+    response.headers[<span class="c-str">'Access-Control-Allow-Origin'</span>] = origin <span class="c-kw">or</span> <span class="c-str">'*'</span>
+    response.headers[<span class="c-str">'Access-Control-Allow-Methods'</span>] = <span class="c-str">'GET, POST, PATCH, DELETE, OPTIONS'</span>
+    response.headers[<span class="c-str">'Access-Control-Allow-Headers'</span>] = <span class="c-str">'Content-Type, Authorization'</span>
+    response.headers[<span class="c-str">'Access-Control-Allow-Credentials'</span>] = <span class="c-str">'true'</span>
+    <span class="c-kw">return</span> response
+
+<span class="c-cmt"># 로컬('/')과 서브패스('/my-api/') 모두 동작하는 이중 라우팅 패턴</span>
+@app.route(<span class="c-str">'/api/items'</span>, methods=[<span class="c-str">'GET'</span>, <span class="c-str">'POST'</span>, <span class="c-str">'OPTIONS'</span>])
+@app.route(<span class="c-str">'/my-api/api/items'</span>, methods=[<span class="c-str">'GET'</span>, <span class="c-str">'POST'</span>, <span class="c-str">'OPTIONS'</span>])
+<span class="c-kw">def</span> <span class="c-fn">items</span>():
+    <span class="c-kw">if</span> request.method == <span class="c-str">'OPTIONS'</span>:
+        <span class="c-kw">return</span> (<span class="c-str">''</span>, 204)
+
+    <span class="c-kw">if</span> request.method == <span class="c-str">'POST'</span>:
+        data = request.get_json(silent=True) <span class="c-kw">or</span> {}
+        <span class="c-cmt"># SQLite INSERT 후 201 Created 반환</span>
+        <span class="c-kw">return</span> jsonify({<span class="c-str">'status'</span>: <span class="c-str">'ok'</span>, <span class="c-str">'received'</span>: data}), 201
+
+    <span class="c-kw">return</span> jsonify({<span class="c-str">'items'</span>: []})</pre>
+        </div>
+
+        <div id="c-watch" class="code-pane">
+<pre class="code-block"><span class="c-cmt">// 전용 관제 웹앱 — 3초 폴링으로 새 데이터 도착 즉시 감지 & 알림</span>
+<span class="c-kw">let</span> lastSeenId = <span class="c-kw">null</span>;
+
+<span class="c-kw">async function</span> <span class="c-fn">pollLatest</span>(isBackground) {
+  <span class="c-kw">const</span> res = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(<span class="c-str">'/my-api/api/items'</span>);
+  <span class="c-kw">const</span> data = <span class="c-kw">await</span> res.<span class="c-fn">json</span>();
+  <span class="c-kw">const</span> newestId = data.items[0]?.id || 0;
+
+  <span class="c-cmt">// 직전 최대 ID보다 커졌으면 새 데이터가 들어온 것!</span>
+  <span class="c-kw">if</span> (isBackground &amp;&amp; lastSeenId !== <span class="c-kw">null</span> &amp;&amp; newestId &gt; lastSeenId) {
+    <span class="c-fn">showToast</span>(<span class="c-str">'🔔 새 데이터가 도착했습니다!'</span>);
+  }
+  lastSeenId = newestId;
+  <span class="c-fn">renderCards</span>(data.items);
+}
+
+<span class="c-fn">pollLatest</span>(<span class="c-kw">false</span>);
+<span class="c-fn">setInterval</span>(() =&gt; <span class="c-fn">pollLatest</span>(<span class="c-kw">true</span>), 3000); <span class="c-cmt">// 3초마다 자동 동기화</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 보안 설계 원칙 -->
+    <section id="sec-security" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 05 · SECURITY DESIGN PATTERNS</span>
+        <h2 class="sec-title">5. 내 서버를 안전하게 지키는 3가지 보안 패턴</h2>
+        <p class="sec-desc">외부 웹페이지와 개인 서버를 연결할 때는 "누가 읽고/쓰고/삭제할 수 있는가"를 반드시 나눠 설계해야 합니다.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px 0; font-size:17px;">🔒 패턴 A: 완전 비공개 (mTLS 인증서 / 개인 전용)</h3>
+          <p style="font-size:13.8px; color:#cbd5e1; margin:0 0 10px 0;">
+            본인 기기(PC·스마트폰)에 설치된 <strong>클라이언트 인증서(.p12)</strong>가 있을 때만 Nginx가 통과시킵니다.
+          </p>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#cbd5e1;">
+            <li>✅ 로그인 창 없이도 본인 기기에서는 자동 인증.</li>
+            <li>✅ 미인가 외부 스캐너·봇은 Nginx 앞단에서 <strong>403 차단</strong>.</li>
+            <li>📌 추천 용도: 개인 대시보드, 원격 PC 제어, 내부 관제실.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 10px 0; font-size:17px;">🌍 패턴 B: 권한 분리 공개 (외부 참여형 서비스)</h3>
+          <p style="font-size:13.8px; color:#cbd5e1; margin:0 0 10px 0;">
+            불특정 방문자도 글을 남기거나 투표해야 한다면 <strong>입력 API와 관리 화면의 권한을 분리</strong>합니다.
+          </p>
+          <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#cbd5e1;">
+            <li><strong>공개 범위:</strong> <code class="inline">GET / POST</code> 엔드포인트만 공개 + IP당 요청 횟수 제한(Rate Limit).</li>
+            <li><strong>보호 범위:</strong> <code class="inline">DELETE / PATCH</code> 및 관리자 화면은 반드시 인증서 또는 토큰 필수!</li>
+            <li><strong>XSS 방어:</strong> 화면 출력 전 <code class="inline">&lt; &gt; &amp;</code> HTML 이스케이프 처리 필수.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>⚠️ 필수 체크: Mixed Content(혼합 콘텐츠) 규칙</strong><br>
+        GitHub Pages는 <strong>HTTPS</strong>로 서비스됩니다. HTTPS 페이지 안에서 암호화되지 않은 <code class="inline">http://...</code> API를 호출하면 브라우저가 보안 위험으로 간주해 요청 자체를 차단합니다. 따라서 연동 대상 API 서버도 반드시 <strong>HTTPS(Let's Encrypt SSL 또는 Cloudflare Tunnel)</strong>를 적용해야 합니다.
+      </div>
+    </section>
+
+    <!-- 6. 실시간 동기화 방식 비교 -->
+    <section id="sec-sync" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 06 · REAL-TIME SYNC STRATEGIES</span>
+        <h2 class="sec-title">6. "실시간 반영"을 구현하는 3가지 방식 비교</h2>
+        <p class="sec-desc">서비스 성격에 따라 가장 가볍고 안정적인 방식을 고르는 기준표입니다.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>동기화 방식</th>
+              <th>동작 원리 (비유)</th>
+              <th>장점</th>
+              <th>단점</th>
+              <th>추천 용도</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① Polling (주기 조회)</strong><br><span style="font-size:11px; color:#34d399;">★ 가장 범용적·안정적</span></td>
+              <td>3~10초마다 "새 데이터 있어?" 반복 확인</td>
+              <td>코드 5줄, 네트워크 끊김 복구 최강, 프록시 설정 불필요</td>
+              <td>주기만큼 미세한 지연 발생</td>
+              <td>방명록, 관제 대시보드, 설문/투표, 알림 피드</td>
+            </tr>
+            <tr>
+              <td><strong>② SSE</strong><br><span style="font-size:11px; color:var(--muted);">Server-Sent Events</span></td>
+              <td>서버 → 브라우저 단방향 라디오 채널을 열어두고 실시간 송출</td>
+              <td>즉시 반영(0.1초), 일반 HTTP 사용, 자동 재접속 내장</td>
+              <td>서버→클라 단방향 전용, 프록시 버퍼링 해제 필요</td>
+              <td>AI 스트리밍 답변, 실시간 로그·진행률 모니터</td>
+            </tr>
+            <tr>
+              <td><strong>③ WebSocket</strong><br><span style="font-size:11px; color:var(--muted);">양방향 소켓</span></td>
+              <td>양쪽이 전화선을 계속 연결해 두고 양방향 실시간 대화</td>
+              <td>초저지연 양방향 통신, 대량 메시지 처리 최강</td>
+              <td>연결 상태·재접속 관리 복잡, 업그레이드 헤더 설정 필요</td>
+              <td>실시간 채팅, 멀티플레이 게임, 동시 편집 화이트보드</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. 트러블슈팅 사전 -->
+    <section id="sec-debug" class="block">
+      <div class="sec-head">
+        <span class="sec-num">SECTION 07 · TROUBLESHOOTING CHEAT SHEET</span>
+        <h2 class="sec-title">7. 실전 연동 시 자주 만나는 에러 & 1초 해결 사전</h2>
+        <p class="sec-desc">브라우저 F12 개발자 도구 → <strong>Network / Console</strong> 탭에서 아래 메시지를 보면 바로 원인을 찾을 수 있습니다.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>상태 / 에러</th>
+              <th>원인</th>
+              <th>해결 체크리스트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method m-post">200 / 201</span></td>
+              <td>정상 통신 성공 (200=조회·수정, 201=신규 생성)</td>
+              <td>정상 동작! 응답 JSON을 UI에 렌더링하면 완료.</td>
+            </tr>
+            <tr>
+              <td><span class="method m-opt">CORS Error</span></td>
+              <td>백엔드 응답에 <code class="inline">Access-Control-Allow-Origin</code> 누락 또는 <code class="inline">OPTIONS</code> 미처리</td>
+              <td>서버에 CORS 헤더 추가 + <code class="inline">OPTIONS</code> 요청에 <code class="inline">204</code> 반환. (<code class="inline">credentials: 'include'</code> 시 <code class="inline">*</code> 금지!)</td>
+            </tr>
+            <tr>
+              <td><span class="method m-del">403 Forbidden</span></td>
+              <td>프록시/서버 접근 제어(인증서, 토큰, 방화벽)에서 거절됨</td>
+              <td>인증 키·토큰 포함 여부 및 Nginx 접근 정책 확인</td>
+            </tr>
+            <tr>
+              <td><span class="method m-del">Mixed Content</span></td>
+              <td>HTTPS 정적 페이지 안에서 일반 HTTP API 주소를 호출함</td>
+              <td>API 엔드포인트를 반드시 <code class="inline">https://</code> 주소로 전환</td>
+            </tr>
+            <tr>
+              <td><span class="method m-patch">502 Bad Gateway</span></td>
+              <td>앞단 Nginx는 살아있지만 뒤쪽 백엔드 앱 프로세스가 중지됨</td>
+              <td>백엔드 서버 실행 상태 및 포트 번호 일치 여부 확인</td>
+            </tr>
+            <tr>
+              <td><span class="method m-patch">404 Not Found</span></td>
+              <td>리버스 프록시 경로(<code class="inline">/my-api/...</code>)와 백엔드 라우트 경로 불일치</td>
+              <td>백엔드에 <code class="inline">/api/...</code>와 <code class="inline">/서브패스/api/...</code> 이중 라우팅 적용</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      정적 웹페이지 ↔ 로컬·백엔드 API 실시간 연동 아키텍처 방법론 가이드<br>
+      <a href="./" style="color:#38bdf8; text-decoration:none; font-weight:700;">← 메인 페이지로 돌아가기</a>
+    </footer>
+  </main>
+
+  <script>
+    const STEPS = [
+      {
+        title: '1단계: 정적 웹페이지에서 사용자 액션 발생',
+        desc: '방문자가 GitHub Pages에 올라온 정적 웹페이지에서 폼을 입력하거나 버튼을 클릭합니다. 이 시점까지는 100% 방문자 브라우저 안에서만 동작합니다.',
+        point: '💡 핵심: GitHub 서버는 HTML/JS 파일을 내려줄 때만 관여하고, 데이터 전송 순간부터는 브라우저가 직접 API 서버로 통신합니다.',
+        label: '브라우저 입력 데이터 (예시)',
+        packet: `페이지 출처 (Origin): https://my-user.github.io
+전송할 데이터:
+  - author  : "홍길동"
+  - content : "실시간 API 연동 테스트!"
+  - source  : "static-web"
+
+▶ 이벤트 트리거: sendData(userInput)`
+      },
+      {
+        title: '2단계: JavaScript fetch()가 JSON 포장 후 HTTPS 요청 발사',
+        desc: '브라우저의 fetch() 함수가 JS 객체를 JSON 문자열로 변환(JSON.stringify)한 뒤, 백엔드 API 주소로 HTTP POST 요청을 보냅니다. 도메인이 다르므로 브라우저가 먼저 OPTIONS(Preflight)로 CORS 허가를 확인합니다.',
+        point: '💡 핵심: Content-Type: application/json 헤더를 명시해야 백엔드 서버가 JSON으로 정확히 파싱합니다.',
+        label: '발송되는 HTTP POST 요청',
+        packet: `POST /my-api/api/items HTTP/1.1
+Host: my-server.duckdns.org
+Origin: https://my-user.github.io
+Content-Type: application/json
+
+{
+  "author": "홍길동",
+  "content": "실시간 API 연동 테스트!",
+  "source": "static-web"
+}`
+      },
+      {
+        title: '3단계: DDNS가 도메인 이름을 서버 공인 IP로 변환',
+        desc: '인터넷 DNS 시스템이 도메인(my-server.duckdns.org)에 연결된 최신 서버 공인 IP를 찾아내고, 공유기 포트포워딩(443번 포트)을 통해 백엔드 머신으로 암호화된 패킷을 전달합니다.',
+        point: '💡 핵심: 가정·사무실 IP가 바뀌어도 DDNS가 자동 갱신해주므로 프론트엔드 코드를 수정할 필요가 없습니다.',
+        label: '네트워크 전달 경로',
+        packet: `1. DNS 조회 : my-server.duckdns.org ──▶ 서버 공인 IP
+2. 암호화   : TLS 1.3 (SSL 인증서로 통신 구간 보호)
+3. 라우팅   : 외부 443 포트 ──▶ 서버 Nginx 443 전달`
+      },
+      {
+        title: '4단계: Nginx 앞문 도착 & SSL 복호화·보안 검문',
+        desc: '웹 서버 앞문지기 Nginx가 요청을 받아 SSL 암호화를 풀고, 설정된 보안 정책(토큰 검증, 속도 제한, 또는 mTLS 클라이언트 인증서 등)을 통과하는지 검사합니다.',
+        point: '💡 핵심: 비정상 요청이나 미인가 접근은 백엔드 앱에 닿기도 전에 Nginx 앞단에서 403/429로 즉시 차단됩니다.',
+        label: '보안 관문 판정 (예시)',
+        packet: `Server Name : my-server.duckdns.org (443 SSL)
+Security    : TLS OK · 접근 정책 검증 통과 ✅
+(※ 미인가 요청 시 ──▶ 즉시 HTTP 403 Forbidden 반환)`
+      },
+      {
+        title: '5단계: 리버스 프록시가 경로에 맞는 내부 포트로 배달',
+        desc: 'Nginx가 요청 경로("/my-api/...")를 보고 내부 루프백 포트(127.0.0.1:8080)에서 실행 중인 백엔드 API 프로세스로 요청을 중계(proxy_pass)합니다.',
+        point: '💡 핵심: 외부에는 443 포트 하나만 노출하고, 내부에는 여러 마이크로서비스 앱을 포트별로 안전하게 격리 운영할 수 있습니다.',
+        label: '리버스 프록시 분기',
+        packet: `외부 요청 : https://my-server.duckdns.org/my-api/api/items
+               │
+               ▼ (Nginx proxy_pass)
+내부 전달 : http://127.0.0.1:8080/my-api/api/items`
+      },
+      {
+        title: '6단계: 백엔드 API가 CORS 헤더 부착 + DB 영구 저장',
+        desc: 'Flask/FastAPI/Node 백엔드가 JSON을 검증한 뒤 SQLite(또는 DB)에 INSERT로 영구 저장하고, CORS 허용 헤더를 담아 HTTP 201 Created 응답을 브라우저로 돌려보냅니다.',
+        point: '💡 핵심: DB에 저장되므로 서버를 재시작해도 데이터가 영구 보존되며, 다른 앱에서도 즉시 조회할 수 있습니다.',
+        label: 'DB 저장 & HTTP 201 응답',
+        packet: `SQLite INSERT 완료: id=101, status="unread"
+
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: https://my-user.github.io
+Access-Control-Allow-Credentials: true
+Content-Type: application/json
+
+{"id": 101, "status": "ok", "created_at": "2026-01-01 12:00:00"}`
+      },
+      {
+        title: '7단계: 별도 전용 관제 앱이 실시간으로 새 데이터 감지!',
+        desc: '같은 DB를 바라보는 전용 관제 웹앱이 3초 주기 폴링(또는 SSE/WebSocket)으로 최신 목록을 조회하다가 새 ID가 생긴 것을 감지하면, 즉시 화면을 갱신하고 알림을 띄웁니다.',
+        point: '💡 핵심: 입력 창구(정적 페이지)와 관리 창구(전용 앱)를 완전히 분리하면서도, 공용 DB 덕분에 실시간으로 하나처럼 움직입니다!',
+        label: '전용 앱 실시간 동기화',
+        packet: `[3초 주기 GET /my-api/api/items]
+직전 최신 ID : #100
+방금 받은 ID : #101 (신규 도착 감지!)
+
+▶ UI 자동 업데이트 + "🔔 새 데이터가 도착했습니다!" 알림`
+      }
+    ];
+
+    let curStep = 0;
+    let autoTimer = null;
+
+    function selectStep(idx) {
+      curStep = (idx + STEPS.length) % STEPS.length;
+      const s = STEPS[curStep];
+      document.getElementById('sim-step-indicator').textContent = `STEP ${curStep + 1} / ${STEPS.length}`;
+      document.getElementById('sim-title').textContent = s.title;
+      document.getElementById('sim-desc').textContent = s.desc;
+      document.getElementById('sim-point').textContent = s.point;
+      document.getElementById('sim-packet-label').textContent = s.label;
+      document.getElementById('sim-packet').textContent = s.packet;
+
+      document.querySelectorAll('.pipe-node').forEach((el, i) => {
+        el.classList.remove('active', 'passed');
+        if (i === curStep) el.classList.add('active');
+        else if (i < curStep) el.classList.add('passed');
+      });
+    }
+
+    function stepMove(delta) { stopAutoPlay(); selectStep(curStep + delta); }
+
+    function stopAutoPlay() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        document.getElementById('btn-auto-play').textContent = '▶ 전체 흐름 자동 재생';
+      }
+    }
+
+    function toggleAutoPlay() {
+      if (autoTimer) { stopAutoPlay(); return; }
+      document.getElementById('btn-auto-play').textContent = '⏸ 자동 재생 중지';
+      selectStep(0);
+      autoTimer = setInterval(() => {
+        if (curStep >= STEPS.length - 1) stopAutoPlay();
+        else selectStep(curStep + 1);
+      }, 2800);
+    }
+
+    function showCodeTab(paneId, btn) {
+      document.querySelectorAll('.code-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(paneId)?.classList.add('active');
+      btn?.classList.add('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => selectStep(0));
+  </script>
+</body>
+</html>
