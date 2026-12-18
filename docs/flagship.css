@@ -145,8 +145,9 @@ body::before {
 /* 중앙 통합 ⌘K 검색창 */
 .ws-search-wrap {
   position: relative;
-  flex: 1 1 320px;
-  max-width: 480px;
+  flex: 1 1 200px;
+  min-width: 160px;
+  max-width: 440px;
 }
 .ws-search-ico {
   position: absolute;
@@ -461,6 +462,63 @@ body::before {
 .ws-feature-launcher:hover {
   transform: translateY(-1px);
   filter: brightness(1.1);
+}
+.ws-ext-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ws-ext-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  transition: all 0.18s var(--ease);
+  min-width: 0;
+}
+.ws-ext-card:hover {
+  background: var(--surface-hi);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.ws-ext-ico {
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.ws-ext-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+.ws-ext-meta strong {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-ext-meta small {
+  font-size: 9.5px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-ext-arr {
+  font-size: 10px;
+  color: var(--text-dim);
+  flex-shrink: 0;
 }
 .ws-quick-chips {
   display: flex;
@@ -981,6 +1039,14 @@ html.theme-light .ws-nav-item.active .ws-nav-count {
 html.theme-light .ws-tool-link.accent {
   color: #ffffff;
 }
+html.theme-light .ws-ext-card {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+html.theme-light .ws-ext-card:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.08);
+}
 html.theme-light .ws-gb-feed .gb-card {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.09) !important;
@@ -992,6 +1058,13 @@ html.theme-light .bh-theme-dot.active { border-color: #0f172a; }
 /* ============================================================================
    📱 MOBILE RESPONSIVE (Galaxy S24 Ultra 390px — 3-Tab Native App Feel!)
    ============================================================================ */
+@media (max-width: 1360px) {
+  .ws-tool-link {
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+}
+
 @media (max-width: 1140px) {
   .ws-grid {
     grid-template-columns: 230px minmax(0, 1fr) 310px;
